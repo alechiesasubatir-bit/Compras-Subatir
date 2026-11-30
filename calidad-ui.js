@@ -25,7 +25,7 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function aviso(msg, tipo) { if (typeof window.toast === 'function') window.toast(msg, tipo); }
-  function fechaCorta(iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0].slice(2); }
+  function fechaCorta(iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }   // año con 4 dígitos (2.0)
 
   // ── pdf.js: se carga la primera vez que hace falta ──────────
   var _pdf = null;

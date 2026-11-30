@@ -312,6 +312,7 @@ tbody tr.rv{animation-duration:.4s;animation-delay:calc(var(--i,0) * 18ms)}
 .thumb.ok img{opacity:1;filter:none;transform:none}
 .thumb.err{display:grid;place-items:center;font-size:18px;color:var(--muted)}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion: reduce){ .thumb::after{animation:none} }
 
 /* Historial con miniatura */
 .hist-r .thumb{width:38px;height:50px;flex-shrink:0;cursor:pointer}
@@ -412,7 +413,7 @@ tbody tr.rv{animation-duration:.4s;animation-delay:calc(var(--i,0) * 18ms)}
 .ahd .aprov{display:block;font-size:10.5px;font-weight:500;color:var(--muted-l);margin-top:2px}
 .nprov{display:inline-block;margin-left:4px;padding:0 7px;border-radius:10px;font-size:9.5px;font-weight:700;
   color:#fdba74;background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.35);white-space:nowrap}
-.afoot .dc{max-width:62%;overflow:hidden;text-overflow:ellipsis}
+.afoot .dc{max-width:62%;overflow-wrap:anywhere;text-align:left;line-height:1.25}   /* 2.0: sin "…" */
 .dtile{position:relative;display:flex;flex-direction:column;gap:6px;border:none;background:none;padding:0;
   color:inherit;font:inherit;text-align:left;cursor:pointer}
 .dtile .thumb{aspect-ratio:3/4;border:1px solid var(--border);transition:border-color .2s,box-shadow .25s}

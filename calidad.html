@@ -15,26 +15,29 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1557"/>
-<link rel="stylesheet" href="calidad-ui.css?v=2026-11-30.1557"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1606"/>
+<link rel="stylesheet" href="calidad-ui.css?v=2026-11-30.1606"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1557"/>
-<script src="supabase-config.js?v=2026-11-30.1557"></script>
-<script src="tema.js?v=2026-11-30.1557"></script>
-<script src="subatir-app.js?v=2026-11-30.1557"></script>
-<script src="calidad-calc.js?v=2026-11-30.1557"></script>
-<script src="calidad-ui.js?v=2026-11-30.1557"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1606"/>
+<script src="supabase-config.js?v=2026-11-30.1606"></script>
+<script src="tema.js?v=2026-11-30.1606"></script>
+<script src="subatir-app.js?v=2026-11-30.1606"></script>
+<script src="calidad-calc.js?v=2026-11-30.1606"></script>
+<script src="calidad-ui.js?v=2026-11-30.1606"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1557';
+window.APP_VER='2026-11-30.1606';
 </script>
 <style>
 /* Sacar foto (07/10/2026) */
 .up-src{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .up-src .btn{flex:1;justify-content:center}
 /* CÁMARA: más grande que un botón chico (.btn-sm, 10 px de letra); primero 30 px, el usuario pidió la mitad */
-.btn-cam{padding:6px 15px;font-size:15px;font-weight:800;letter-spacing:.6px;line-height:1.1;border-radius:9px}
+.btn-cam{padding:6px 15px;font-size:15px;font-weight:700;letter-spacing:.2px;line-height:1.1;border-radius:9px}
+/* 2.0: el tamaño grande se queda (pedido del usuario); el botón principal de
+   la barra es "Subir documento", así que la cámara va sobria y sin mayúsculas */
+#btn-foto{background:rgba(255,255,255,.06);border:1px solid var(--border-b);color:var(--text)}
 .up-src .btn-cam{font-size:13px;padding:7px 12px}
 .up-prev{display:block;max-width:100%;max-height:180px;margin:10px auto 0;border-radius:8px;
   border:1px solid var(--border-b);object-fit:contain}
@@ -55,7 +58,7 @@ window.APP_VER='2026-11-30.1557';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en todas las páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1557"></script>
+  <script src="nav.js?v=2026-11-30.1606"></script>
   <div class="hdr-right">
     <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
   </div>
@@ -138,7 +141,7 @@ window.APP_VER='2026-11-30.1557';
       </select>
       <button class="btn btn-orange btn-sm" id="btn-subir" style="display:none;margin-left:auto" onclick="abrirSubir(null,'FT','')">⬆ Subir documento</button>
       <button class="btn btn-teal btn-cam" id="btn-foto" style="display:none" onclick="fotoNueva()"
-              title="Sacar una foto del documento con la cámara (por defecto, certificado de análisis)">📷 CÁMARA</button>
+              title="Sacar una foto del documento con la cámara (por defecto, certificado de análisis)">📷 Cámara</button>
     </div>
     <!-- Tarjetas o lista: la misma vista en todo Calidad MP (calidad-ui.js) -->
     <div id="vista"><div class="agrid"><div class="empty-grid">Cargando…</div></div></div>
@@ -196,7 +199,7 @@ window.APP_VER='2026-11-30.1557';
         </div>
         <div class="up-src">
           <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('up-file').click()">📁 Elegir archivo</button>
-          <button type="button" class="btn btn-teal btn-cam" onclick="tomarFoto()">📷 CÁMARA</button>
+          <button type="button" class="btn btn-teal btn-cam" onclick="tomarFoto()">📷 Cámara</button>
         </div>
         <input type="file" id="up-file" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none" onchange="upArchivo(this.files[0])"/>
         <!-- capture: en el celular abre directo la cámara trasera -->
@@ -283,7 +286,7 @@ function llenarProveedores(){
 }
 
 // ─── Celdas ─────────────────────────────────────────────────
-function fechaCorta(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); return p[2]+'/'+p[1]+'/'+p[0].slice(2); }
+function fechaCorta(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }   // año con 4 dígitos, como el resto de la app
 // Subir: admin o quien tenga el permiso de Calidad MP (07/10/2026,
 // migracion/calidad_subir_permiso.sql). Borrar a mano sigue siendo
 // sólo del admin; el reemplazo de FT/HDS va por mp_doc_reemplazar().

@@ -39,7 +39,7 @@ Está hecho a medida de cómo trabajan Subatir y Prolimpio: sus depósitos (Furr
 - Toda escritura va directo a Supabase: nada de guardado local ni de "sincronizar". localStorage sólo para preferencias del equipo (tema, vistas).
 - Pruebas automáticas con `npm test` (node, sin dependencias).
 - Los cálculos compartidos viven en archivos `*-calc.js`. Un número se calcula en un solo lugar.
-- Tres modos de color: oscuro (el de siempre), claro y gris, en `tema.js`.
+- Dos modos de color: oscuro (el de siempre) y claro, en `tema.js`. El sistema visual está en DESIGN.md.
 - Español rioplatense en toda la interfaz. Monedas U$S y $ (pesos uruguayos), que nunca se suman entre sí.
 
 ## Brand Commitments
@@ -48,7 +48,7 @@ Confirmado: la 2.0 **refina** la identidad actual y no la reemplaza.
 
 - Subatir S.A. / Prolimpio: logo e íconos de la app (`logo.jpg`, `logo-prolimpio.jpg`, `icon-*.png`).
 - Estilo obligatorio (CLAUDE.md): premium corporativo; fondo oscuro con gradientes negro y azul petróleo y detalles naranja; glassmorphism con tarjetas de bordes suaves y sombras elegantes; tablas compactas, filtros visibles y KPIs arriba. Nada básico ni genérico.
-- Modos claro y gris como alternativas elegidas por cada persona. Oscuro es el predeterminado.
+- Modo claro como alternativa elegida por cada persona. Oscuro es el predeterminado.
 
 ## Evidence on Hand
 

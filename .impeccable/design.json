@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T00:00:00-03:00",
+  "title": "Design System: Sistema Compras Subatir",
+  "extensions": {
+    "colorMeta": {
+      "night":          { "role": "neutral",   "displayName": "Noche",          "tonalRamp": ["#03050a", "#07090f", "#0c1119", "#111926", "#1a2536", "#2a3a50", "#5a6a80", "#c9d3df"] },
+      "petroleum":      { "role": "primary",   "displayName": "Petróleo",       "tonalRamp": ["#06323e", "#0a5f77", "#0e8aaa", "#14a6cc", "#1bc8ff", "#6fdcff", "#b3ecff", "#e6f9ff"] },
+      "signal-cyan":    { "role": "primary",   "displayName": "Señal cian" },
+      "beacon-orange":  { "role": "secondary", "displayName": "Baliza naranja", "tonalRamp": ["#4a1d03", "#8a3a06", "#c2580a", "#f97316", "#fb923c", "#fdba74", "#fed7aa", "#fff3e6"] },
+      "ok-green":       { "role": "tertiary",  "displayName": "Verde ok",       "tonalRamp": ["#14532d", "#22c55e", "#86efac"] },
+      "warn-amber":     { "role": "tertiary",  "displayName": "Ámbar",          "tonalRamp": ["#78350f", "#f59e0b", "#fcd34d"] },
+      "danger-red":     { "role": "tertiary",  "displayName": "Rojo",           "tonalRamp": ["#7f1d1d", "#ef4444", "#fca5a5"] },
+      "info-violet":    { "role": "tertiary",  "displayName": "Violeta" },
+      "ink":            { "role": "neutral",   "displayName": "Tinta" },
+      "ink-muted":      { "role": "neutral",   "displayName": "Tinta apagada", "canonical": "#75869d" }
+    },
+    "typographyMeta": {
+      "display":  { "displayName": "Marca",        "purpose": "Nombre de la app junto al logo." },
+      "headline": { "displayName": "Pestañas",     "purpose": "Pestañas de grupo del menú." },
+      "title":    { "displayName": "Título",       "purpose": "Títulos de sección y modal." },
+      "body":     { "displayName": "Lectura",      "purpose": "Texto general y formularios." },
+      "label":    { "displayName": "Rótulo",       "purpose": "Encabezados de tabla, rótulos de KPI y de campo, en mayúsculas." },
+      "figure":   { "displayName": "Instrumento",  "purpose": "Valor de KPI en IBM Plex Mono." }
+    },
+    "shadows": [
+      { "name": "ambient",      "value": "0 8px 32px rgba(0,0,0,.45)",          "purpose": "Tarjetas y KPIs en reposo." },
+      { "name": "ambient-deep", "value": "0 12px 40px rgba(0,0,0,.55)",         "purpose": "KPI al pasar el mouse." },
+      { "name": "modal",        "value": "0 24px 80px rgba(0,0,0,.75)",         "purpose": "Ventanas modales." },
+      { "name": "accent-glow",  "value": "0 0 14px rgba(14,138,170,.3)",        "purpose": "Botón principal; única sombra con color junto al módulo encendido del menú." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(.22,.61,.36,1)", "purpose": "Transiciones de estado (Depósitos)." },
+      { "name": "hover-lift",    "value": "transform .18s",              "purpose": "Subir 1–2 px al pasar el mouse." },
+      { "name": "blink",         "value": "opacity 1.8s ease-in-out infinite", "purpose": "Insignias urgentes; nunca box-shadow." }
+    ],
+    "breakpoints": [
+      { "name": "phone",         "value": "640px" },
+      { "name": "phone-land",    "value": "950px" },
+      { "name": "header-grid",   "value": "1000px" },
+      { "name": "laptop",        "value": "1500px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Botón por defecto: vidrio con filete.",
+      "html": "<button class=\"ds-btn\">Exportar CSV</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.06);color:#e2e8f0;font:600 12px 'DM Sans',sans-serif;letter-spacing:.2px;cursor:pointer;transition:transform .18s,background .18s,border-color .18s}.ds-btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14)}.ds-btn:focus-visible{outline:2px solid #4dd6ff;outline-offset:2px}"
+    },
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Una acción principal por zona.",
+      "html": "<button class=\"ds-btn-primary\">+ Nueva orden</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid rgba(27,200,255,.3);background:linear-gradient(135deg,#0e8aaa,#1bc8ff);color:#fff;font:600 12px 'DM Sans',sans-serif;box-shadow:0 0 14px rgba(14,138,170,.3);cursor:pointer;transition:transform .18s}.ds-btn-primary:hover{transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:2px solid #4dd6ff;outline-offset:2px}"
+    },
+    {
+      "name": "Botón naranja",
+      "kind": "button",
+      "refersTo": "button-orange",
+      "description": "Acción que mueve mercadería o dinero.",
+      "html": "<button class=\"ds-btn-orange\">Recibir</button>",
+      "css": ".ds-btn-orange{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid rgba(249,115,22,.3);background:linear-gradient(135deg,#c2580a,#f97316);color:#fff;font:600 12px 'DM Sans',sans-serif;cursor:pointer;transition:transform .18s}.ds-btn-orange:hover{transform:translateY(-1px)}.ds-btn-orange:focus-visible{outline:2px solid #4dd6ff;outline-offset:2px}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de formulario y buscador.",
+      "html": "<input class=\"ds-input\" placeholder=\"Buscar artículo…\">",
+      "css": ".ds-input{padding:9px 12px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);color:#e2e8f0;font:13px 'DM Sans',sans-serif;outline:none;color-scheme:dark;transition:border-color .2s}.ds-input::placeholder{color:#75869d}.ds-input:focus{border-color:#1bc8ff}"
+    },
+    {
+      "name": "Insignias de estado",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Terna de estado: relleno 15 %, borde 30 %, texto claro.",
+      "html": "<span class=\"ds-pill ds-amb\">Pendiente</span> <span class=\"ds-pill ds-red\">Atrasado</span> <span class=\"ds-pill ds-grn\">Recibido</span>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font:700 10px 'DM Sans',sans-serif;white-space:nowrap}.ds-amb{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.3)}.ds-red{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}.ds-grn{background:rgba(34,197,94,.15);color:#86efac;border:1px solid rgba(34,197,94,.3)}"
+    },
+    {
+      "name": "KPI",
+      "kind": "card",
+      "refersTo": "kpi",
+      "description": "Tarjeta de indicador: rótulo, cifra en Mono, subtítulo.",
+      "html": "<div class=\"ds-kpi\"><div class=\"ds-kpi-l\">Pendientes</div><div class=\"ds-kpi-v\">U$S 48.210</div><div class=\"ds-kpi-s\">12 órdenes</div></div>",
+      "css": ".ds-kpi{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 32px rgba(0,0,0,.45);transition:transform .2s,box-shadow .2s}.ds-kpi:hover{transform:translateY(-2px);box-shadow:0 14px 44px rgba(0,0,0,.55)}.ds-kpi-l{font:700 10px Manrope,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:#75869d;margin-bottom:8px}.ds-kpi-v{font:700 21px 'IBM Plex Mono',monospace;letter-spacing:-.5px;line-height:1;color:#fb923c}.ds-kpi-s{font-size:11px;color:#75869d;margin-top:5px}"
+    },
+    {
+      "name": "Mando iluminado",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Pestañas de grupo en cápsula de vidrio; la abierta se enciende con la luz del grupo.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" style=\"--c:27,200,255\"><i></i>Dashboard</button><button class=\"ds-tab on\" style=\"--c:251,146,60\"><i></i>Compras</button><button class=\"ds-tab\" style=\"--c:167,139,250\"><i></i>Stock</button></div>",
+      "css": ".ds-tabs{display:inline-flex;gap:4px;padding:3px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}.ds-tab{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:0;border-radius:10px;background:none;color:#9fb0c3;font:800 13.5px Manrope,sans-serif;cursor:pointer;transition:color .18s,background .18s}.ds-tab i{width:8px;height:8px;border-radius:50%;background:rgb(var(--c));opacity:.7}.ds-tab:hover{color:#fff;background:rgba(var(--c),.1)}.ds-tab:focus-visible{outline:2px solid rgba(var(--c),.8);outline-offset:1px}.ds-tab.on{color:#0b0f17;background:linear-gradient(180deg,rgb(var(--c)),rgba(var(--c),.78));box-shadow:0 6px 22px -6px rgba(var(--c),.8),inset 0 1px 0 rgba(255,255,255,.35)}.ds-tab.on i{background:#0b0f17;opacity:1}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La sala de control",
+    "overview": "La app es el tablero nocturno de una planta: fondo casi negro con un velo de petróleo, números en letra de máquina y cada módulo con su propia luz de color. El color lo llevan los estados y la luz de cada módulo, no la decoración. Densidad alta y ordenada; el vidrio separa zonas sin cajas pesadas. Es una evolución, no un rediseño.",
+    "keyCharacteristics": [
+      "Fondo noche (#07090f) con resplandores radiales muy tenues y ruido de 3 %.",
+      "Tarjetas de vidrio: relleno blanco al 4 %, borde blanco al 7 %, radio 14 px, sombra larga y difusa.",
+      "Tres voces tipográficas: Manrope (estructura), DM Sans (lectura), IBM Plex Mono (cifras).",
+      "Una luz por módulo en el menú \"Mando iluminado\".",
+      "Estados con terna fija: relleno 15 %, borde 30 %, texto en tono claro."
+    ],
+    "rules": [
+      { "name": "The Baliza Rule", "body": "El naranja marca la marca y lo que pide acción. No se usa para decorar ni para títulos.", "section": "colors" },
+      { "name": "The State Triad Rule", "body": "Todo estado se pinta con relleno 12–18 %, borde 25–40 % y texto en su tono claro.", "section": "colors" },
+      { "name": "The One Light per Module Rule", "body": "El color de un módulo vive en el menú y, como mucho, en el acento de su propia página.", "section": "colors" },
+      { "name": "The Readable Muted Rule", "body": "El texto apagado es #75869d (5,1:1). El gris #5a6a80 no aprueba AA.", "section": "colors" },
+      { "name": "The Instrument Rule", "body": "Toda cifra que se compara va en IBM Plex Mono.", "section": "typography" },
+      { "name": "The Loaded Fonts Rule", "body": "Sólo Manrope, DM Sans e IBM Plex Mono. Syne no se carga.", "section": "typography" },
+      { "name": "The Still Shadow Rule", "body": "Una sombra nunca se anima en bucle; lo que titila anima opacity o transform.", "section": "elevation" },
+      { "name": "The Lift Rule", "body": "Al pasar el mouse se sube 1–2 px y se aclara; no se cambia de forma.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar los tokens de este archivo y leer el :root del módulo antes de escribir CSS mientras no exista la hoja compartida.",
+      "Do pintar cada estado con la terna relleno 15 % / borde 30 % / texto claro.",
+      "Do poner toda cifra en IBM Plex Mono y alineada a la derecha.",
+      "Do probar cada cambio también en modo claro.",
+      "Do dar a todo control táctil de Depósitos al menos 44 px de alto."
+    ],
+    "donts": [
+      "Don't animar box-shadow, filter o backdrop-filter en bucle.",
+      "Don't usar Syne ni otra familia que no esté en el enlace de fuentes.",
+      "Don't usar el gris #5a6a80 para texto nuevo.",
+      "Don't cortar con \"…\" un dato de trabajo.",
+      "Don't poner position:sticky a la vez en thead y en sus th.",
+      "Don't usar el naranja como color decorativo o de título."
+    ]
+  }
+}

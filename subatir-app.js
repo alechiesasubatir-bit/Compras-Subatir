@@ -2562,9 +2562,20 @@
     window.sortBy(th.getAttribute('data-sort'));
   });
 
+  //  Filtro pedido por un enlace del Dashboard (pedidos.html?filtro=coa,
+  //  stock.html?filtro=pedir…). Se entrega UNA vez: las recargas en vivo
+  //  no lo vuelven a aplicar encima de lo que la persona cambió.
+  var _filtroUsado = false;
+  function filtroUrl() {
+    if (_filtroUsado) return '';
+    _filtroUsado = true;
+    var m = /[?&]filtro=([a-z]+)/.exec((window.location && window.location.search) || '');
+    return m ? m[1] : '';
+  }
+
   // ── Export ─────────────────────────────────────────────────
   window.SubatirApp = {
-    errTxt: errTxt, claseGrupo: claseGrupo, marcarOrden: marcarOrden, enlazarRotulos: enlazarRotulos,
+    errTxt: errTxt, filtroUrl: filtroUrl, claseGrupo: claseGrupo, marcarOrden: marcarOrden, enlazarRotulos: enlazarRotulos,
     ready: _ready,
     checkVersion: checkVersion,
     getProfile: function () { return _profile; },

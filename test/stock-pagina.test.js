@@ -154,3 +154,15 @@ describe('stock.html: 2.0', () => {
     assert.doesNotMatch(html, /hoja COMPRAS/);
   });
 });
+
+describe('stock.html: enlaces del Dashboard', () => {
+  test('stock.html?filtro=pedir abre filtrado, una sola vez', () => {
+    const p = abrir();
+    p.w.location.search = '?filtro=pedir';
+    p.run('aplicarFiltroUrl()');
+    assert.strictEqual(p.d.el('f-est').value, 'REPONER');
+    p.d.el('f-est').value = '';                  // la persona saca el filtro
+    p.run('aplicarFiltroUrl()');                 // una recarga en vivo no lo vuelve a poner
+    assert.strictEqual(p.d.el('f-est').value, '');
+  });
+});

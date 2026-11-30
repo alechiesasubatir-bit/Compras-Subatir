@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1355"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1413"/>
 <style>
 /* ═══ DESIGN SYSTEM ═════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -327,6 +327,38 @@ nav{display:flex;gap:3px;flex-wrap:wrap;flex:1}
 .kpi-expiry::after   {background:var(--or)}
 
 /* ── Main grid ──────────────────────────────────────────────── */
+/* Indicadores con enlace (2.0) */
+a.kpi{display:block;text-decoration:none;color:inherit}
+a.kpi:hover{border-color:var(--border-b)}
+/* ── Portada "Hoy" (2.0) ─────────────────────────────────────── */
+.hoy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px}
+.hoy-card{--c:27,200,255;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.hoy-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hoy-h h2{display:flex;align-items:center;gap:8px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:800;margin:0}
+.hoy-h h2 i{width:9px;height:9px;border-radius:50%;background:rgb(var(--c))}
+.hoy-ir{font-size:11.5px;font-weight:700;color:var(--tl);text-decoration:none;white-space:nowrap}
+.hoy-ir:hover{text-decoration:underline}
+.hoy-body{display:flex;flex-direction:column;gap:12px}
+.hoy-g{display:flex;flex-direction:column;gap:5px}
+.hoy-gt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10px;font-weight:700;
+  letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.hoy-gt b{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0;color:var(--txt)}
+.hoy-gt.alerta b{color:var(--red)}
+.hoy-i{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;padding:6px 9px;
+  border-radius:9px;background:var(--gl);border:1px solid var(--bdr);font-size:12px}
+.hoy-oc{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:11.5px}
+.hoy-t{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.hoy-t small{display:block;color:var(--mut);font-size:10.5px}
+.hoy-d{font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap;color:var(--mut2)}
+.hoy-d.tarde{color:var(--red);font-weight:700}
+.hoy-d.hoy{color:var(--amb);font-weight:700}
+.hoy-mas{font-size:11px;color:var(--tl);text-decoration:none;font-weight:700}
+.hoy-mas:hover{text-decoration:underline}
+.hoy-vacio{font-size:12px;color:var(--mut);padding:4px 0}
+.hoy-pie{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--mut2);border-top:1px solid var(--bdr);padding-top:9px}
+.hoy-pie b{font-family:'IBM Plex Mono',monospace;color:var(--txt)}
+.hoy-pie a{color:var(--tl);text-decoration:none;font-weight:700}
+.hoy-pie a:hover{text-decoration:underline}
 .grid-main{display:grid;grid-template-columns:1fr;gap:20px}
 /* min-width:0: si no, la tabla de pedidos estira la columna en vez de deslizarse en su .table-wrap */
 .grid-main > *{min-width:0}
@@ -368,16 +400,6 @@ nav{display:flex;gap:3px;flex-wrap:wrap;flex:1}
 .table-wrap{overflow-x:auto;max-height:400px;overflow-y:auto}
 table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
 /* Columnas con ancho controlado para evitar scroll horizontal excesivo */
-#tbl-pedidos col.col-orden    {width:80px}
-#tbl-pedidos col.col-fecha    {width:82px}
-#tbl-pedidos col.col-prov     {width:130px}
-#tbl-pedidos col.col-desc     {width:180px}
-#tbl-pedidos col.col-cant     {width:60px}
-#tbl-pedidos col.col-usd      {width:88px}
-#tbl-pedidos col.col-recep    {width:110px}
-#tbl-pedidos col.col-lote     {width:90px}
-#tbl-pedidos col.col-coa      {width:46px}
-#tbl-pedidos col.col-conf     {width:62px}
 thead th{
   padding:9px 11px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:rgba(14,138,170,.16);color:var(--tl);
@@ -441,18 +463,18 @@ select{color-scheme:dark}
 select option,select optgroup{background:#0c1119;color:#e2e8f0}
 select option:checked,select option:hover{background:#14212f;color:#fff}
 </style>
-<link rel="stylesheet" href="traslados.css?v=2026-11-30.1355"/>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1355"/>
+<link rel="stylesheet" href="traslados.css?v=2026-11-30.1413"/>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1413"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js?v=2026-11-30.1355"></script>
-<script src="tema.js?v=2026-11-30.1355"></script>
-<script src="subatir-app.js?v=2026-11-30.1355"></script>
-<script src="recepcion-calc.js?v=2026-11-30.1355"></script>
-<script src="traslados.js?v=2026-11-30.1355"></script>
+<script src="supabase-config.js?v=2026-11-30.1413"></script>
+<script src="tema.js?v=2026-11-30.1413"></script>
+<script src="subatir-app.js?v=2026-11-30.1413"></script>
+<script src="recepcion-calc.js?v=2026-11-30.1413"></script>
+<script src="traslados.js?v=2026-11-30.1413"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1355';
+window.APP_VER='2026-11-30.1413';
 </script>
 </head>
 <body>
@@ -512,28 +534,18 @@ window.APP_VER='2026-11-30.1355';
     </a>
     <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
     <nav></nav>
-    <script src="nav.js?v=2026-11-30.1355"></script>
+    <script src="nav.js?v=2026-11-30.1413"></script>
     <div class="hdr-right">
     </div>
   </div>
 
   <!-- ── Ticker banner ───────────────────────────────────────── -->
   <div class="ticker-bar">
-    <span class="ticker-label">⬡ COMPRAS</span>
+    <span class="ticker-label">HOY</span>
+    <!-- 2.0: lo arma pintarCinta() con datos (antes mezclaba números con
+         "Sistema de Compras — Subatir S.A. / Prolimpio") -->
     <div class="ticker-track" id="ticker-track">
-      <span class="ticker-item"><span class="ti-dot"></span>Pedidos pendientes: <span class="ti-val" id="tk-pend">—</span></span>
-      <span class="ticker-item"><span class="ti-dot"></span>Stock crítico: <span class="ti-or" id="tk-crit">—</span> artículos</span>
-      <span class="ticker-item"><span class="ti-dot"></span>Comprometido U$S: <span class="ti-gr" id="tk-usd">—</span></span>
-      <span class="ticker-item"><span class="ti-dot"></span>Comprometido $: <span class="ti-val" id="tk-pso">—</span></span>
-      <span class="ticker-item"><span class="ti-dot"></span>Sin COA / Conforme: <span class="ti-pu" id="tk-coa">—</span></span>
-      <span class="ticker-item"><span class="ti-dot"></span>Sistema de Compras — Subatir S.A. / Prolimpio</span>
-      <!-- duplicado para loop continuo -->
-      <span class="ticker-item"><span class="ti-dot"></span>Pedidos pendientes: <span class="ti-val" id="tk-pend2">—</span></span>
-      <span class="ticker-item"><span class="ti-dot"></span>Stock crítico: <span class="ti-or" id="tk-crit2">—</span> artículos</span>
-      <span class="ticker-item"><span class="ti-dot"></span>Comprometido U$S: <span class="ti-gr" id="tk-usd2">—</span></span>
-      <span class="ticker-item"><span class="ti-dot"></span>Comprometido $: <span class="ti-val" id="tk-pso2">—</span></span>
-      <span class="ticker-item"><span class="ti-dot"></span>Sin COA / Conforme: <span class="ti-pu" id="tk-coa2">—</span></span>
-      <span class="ticker-item"><span class="ti-dot"></span>Sistema de Compras — Subatir S.A. / Prolimpio</span>
+      <span class="ticker-item"><span class="ti-dot"></span>Cargando…</span>
     </div>
   </div>
 
@@ -562,122 +574,66 @@ window.APP_VER='2026-11-30.1355';
       </div>
     </div>
 
+    <!-- 2.0: mismos nombres que Pedidos y Recepción, y cada indicador abre
+         su módulo (ya filtrado cuando corresponde) -->
     <div class="kpi-grid">
-      <div class="card kpi kpi-pending" title="Pedidos de compra enviados a proveedores que aún no tienen fecha de recepción confirmada en el sistema.">
+      <a class="card kpi kpi-pending" href="pedidos.html" title="Líneas de OC sin recibir entera: pendientes y parciales. Abre Pedidos.">
         <div class="kpi-icon">📦</div>
-        <div class="kpi-label">Pedidos Pendientes</div>
+        <div class="kpi-label">Por recibir</div>
         <div class="kpi-value" id="kpi-pending">—</div>
-        <div class="kpi-sub" id="kpi-pending-sub">sin fecha de recepción</div>
-      </div>
-      <div class="card kpi kpi-value-usd" title="Suma s/IVA en dólares de pedidos pendientes.">
+        <div class="kpi-sub" id="kpi-pending-sub">pendientes y parciales</div>
+      </a>
+      <a class="card kpi kpi-value-usd" href="pedidos.html" title="Lo que falta recibir de las OC en dólares, s/IVA. Abre Pedidos.">
         <div class="kpi-icon">💵</div>
         <div class="kpi-label">Comprometido U$S</div>
         <div class="kpi-value" id="kpi-usd">—</div>
-        <div class="kpi-sub" id="kpi-usd-sub">pedidos en dólares</div>
-      </div>
-      <div class="card kpi kpi-value-pso" title="Suma s/IVA en pesos uruguayos de pedidos pendientes.">
+        <div class="kpi-sub" id="kpi-usd-sub">falta recibir, en dólares</div>
+      </a>
+      <a class="card kpi kpi-value-pso" href="pedidos.html" title="Lo que falta recibir de las OC en pesos, s/IVA. Abre Pedidos.">
         <div class="kpi-icon">🪙</div>
         <div class="kpi-label">Comprometido $</div>
         <div class="kpi-value" id="kpi-pso">—</div>
-        <div class="kpi-sub" id="kpi-pso-sub">pedidos en pesos</div>
-      </div>
-      <div class="card kpi kpi-conform" title="Pedidos recibidos que no tienen Certificado de Análisis (COA) o Conformidad de calidad registrados. Pueden bloquear liberación de MP.">
+        <div class="kpi-sub" id="kpi-pso-sub">falta recibir, en pesos</div>
+      </a>
+      <a class="card kpi kpi-conform" href="pedidos.html?filtro=coa" title="Materia prima recibida sin COA. Abre Pedidos filtrado.">
         <div class="kpi-icon">📋</div>
         <div class="kpi-label">Sin COA / Conforme</div>
         <div class="kpi-value" id="kpi-conform">—</div>
         <div class="kpi-sub" id="kpi-conform-sub">pendientes de calidad</div>
-      </div>
-      <div class="card kpi kpi-conform" title="Materias primas ya recibidas a las que no se les cargó el lote. Sin lote no hay trazabilidad.">
+      </a>
+      <a class="card kpi kpi-conform" href="pedidos.html?filtro=lote" title="Materia prima recibida sin lote. Abre Pedidos filtrado.">
         <div class="kpi-icon">🏷</div>
         <div class="kpi-label">Sin Lote</div>
         <div class="kpi-value" id="kpi-lote">—</div>
         <div class="kpi-sub">sin trazabilidad</div>
-      </div>
-      <div class="card kpi kpi-conform" title="Materias primas recibidas sin el Check List PL-06. En materia prima es obligatorio.">
+      </a>
+      <a class="card kpi kpi-conform" href="pedidos.html?filtro=chk" title="Materia prima recibida sin Check List PL-06. Abre Pedidos filtrado.">
         <div class="kpi-icon">📝</div>
         <div class="kpi-label">Sin Check List</div>
         <div class="kpi-value" id="kpi-chk">—</div>
         <div class="kpi-sub">materia prima sin PL-06</div>
-      </div>
+      </a>
     </div>
 
     </div>
 
-    <!-- Main grid -->
-    <div class="grid-main">
-
-      <!-- LEFT: Pedidos en Proceso -->
-      <div>
-        <div class="card" style="padding:20px">
-          <div class="section-title">
-            <h2>📦 <span>Pedidos en Proceso</span></h2>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span class="badge badge-info" id="pedidos-count">— registros</span>
-              <button class="btn btn-csv" onclick="exportarCSV()" title="Descargar pedidos visibles como CSV">⬇ CSV</button>
-            </div>
-          </div>
-
-          <div class="filters">
-            <input class="filter-input" id="f-buscar" placeholder="🔍 Buscar producto o proveedor…" oninput="renderPedidos()"/>
-            <select class="filter-select" id="f-estado" onchange="renderPedidos()">
-              <option value="">Estado</option>
-              <option value="pendiente">⏳ Pendiente</option>
-              <option value="recibido">✓ Recibido</option>
-            </select>
-            <select class="filter-select" id="f-proveedor" onchange="renderPedidos()">
-              <option value="">Todos los proveedores</option>
-            </select>
-            <select class="filter-select" id="f-coa" onchange="renderPedidos()">
-              <option value="">COA</option>
-              <option value="si">Con COA</option>
-              <option value="no">Sin COA</option>
-            </select>
-            <span class="filter-sep">Desde</span>
-            <input type="date" class="filter-date" id="f-desde" onchange="renderPedidos()"/>
-            <span class="filter-sep">Hasta</span>
-            <input type="date" class="filter-date" id="f-hasta" onchange="renderPedidos()"/>
-            <button class="btn-clear-f" id="btn-coa-filtro" style="display:none;border:1px solid rgba(239,68,68,.45);color:#fca5a5"
-                    onclick="toggleFiltroCoa()">⚠ Falta COA (<span id="coa-count">0</span>)</button>
-            <button class="btn-clear-f" id="btn-lote-filtro" style="display:none;border:1px solid rgba(239,68,68,.45);color:#fca5a5"
-                    onclick="toggleFiltroLote()">⚠ Falta lote (<span id="lote-count">0</span>)</button>
-            <button class="clear-btn" id="btn-chk-filtro" style="display:none;border:1px solid rgba(239,68,68,.45);color:#fca5a5"
-                    onclick="toggleFiltroChk()">⚠ Falta check list (<span id="chk-count">0</span>)</button>
-            <button class="btn-clear-f" onclick="clearDashFilters()">✕ Limpiar</button>
-          </div>
-
-          <div class="table-wrap">
-            <table id="tbl-pedidos">
-              <colgroup>
-                <col class="col-orden"/><col class="col-fecha"/>
-                <col class="col-prov"/> <col class="col-desc"/>
-                <col class="col-cant"/> <col class="col-usd"/>
-                <col class="col-recep"/>
-                <col class="col-lote"/> <col class="col-coa"/>
-                <col class="col-conf"/>
-              </colgroup>
-              <thead>
-                <tr>
-                  <th title="Número de orden de compra">N° Orden</th>
-                  <th title="Fecha del pedido">Fecha</th>
-                  <th title="Proveedor">Proveedor</th>
-                  <th title="Descripción del producto">Descripción</th>
-                  <th title="Cantidad pedida">Cant.</th>
-                  <th title="Precio total sin IVA (U$S o $)">s/IVA</th>
-                  <th title="Estado de recepción">Recepción</th>
-                  <th title="Número de lote">Lote</th>
-                  <th title="Certificado de Análisis recibido">COA</th>
-                  <th title="Conformidad de calidad">Conforme</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-pedidos">
-                <tr><td colspan="10" class="empty">Cargando datos…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /grid-main -->
+    <!-- ══ HOY (2.0, 30/11/2026) ═══════════════════════════════════
+         La tabla de 980 líneas repetía Pedidos. Acá va lo que hay que
+         mirar hoy en cada área, con el enlace al módulo ya filtrado. -->
+    <div class="hoy-grid">
+      <section class="card hoy-card" style="--c:251,146,60">
+        <div class="hoy-h"><h2><i></i>Compras</h2><a class="hoy-ir" href="pedidos.html">Abrir Pedidos →</a></div>
+        <div class="hoy-body" id="hoy-compras"><div class="hoy-vacio">Cargando…</div></div>
+      </section>
+      <section class="card hoy-card" style="--c:52,211,153">
+        <div class="hoy-h"><h2><i></i>Recepción</h2><a class="hoy-ir" href="recepcion.html">Abrir Recepción →</a></div>
+        <div class="hoy-body" id="hoy-recepcion"><div class="hoy-vacio">Cargando…</div></div>
+      </section>
+      <section class="card hoy-card" style="--c:167,139,250">
+        <div class="hoy-h"><h2><i></i>Stock</h2><a class="hoy-ir" href="stock.html">Abrir Stock →</a></div>
+        <div class="hoy-body" id="hoy-stock"><div class="hoy-vacio">Cargando…</div></div>
+      </section>
+    </div>
 
   </div><!-- /main -->
 
@@ -924,7 +880,6 @@ function load(){
           // mano solo a algunos, el ticker se quedo mostrando U$S 11.354
           // al lado de un KPI que ya decia 10.667, en la misma pantalla.
           // renderAll() solo repinta, asi que llamarlo de nuevo es seguro.
-          refreshBotonesCalidad();
           renderAll();
         });
       }
@@ -956,8 +911,9 @@ function setLoading(on){
 
 
 function showError(html){
-  document.querySelector('#tbody-pedidos').innerHTML =
-    '<tr><td colspan="11"><div class="error-box">' + html + '</div></td></tr>';
+  // La tabla de pedidos se fue (2.0): el error se muestra en la portada
+  var el = document.getElementById('hoy-compras');
+  if (el) el.innerHTML = '<div class="error-box">' + html + '</div>';
 }
 
 // ── Detección de columnas clave ────────────────────────────────
@@ -979,6 +935,7 @@ function detectKeys(){
     KEYS.coa        = findKey(k, ['COA','coa','Coa','C.O.A.']);
     KEYS.conforme   = findKey(k, ['Conforme','CONFORME','conforme','Conformidad','CONFORMIDAD']);
     KEYS.obs        = findKey(k, ['Observaciones','OBSERVACIONES','observaciones','Obs','OBS','Notas','NOTAS']);
+    KEYS.demora     = findKey(k, ['Demora días','Demora dias','DEMORA DIAS','demora']);
   }
   if (DATA.inventario.length > 0){
     var ki = Object.keys(DATA.inventario[0]);
@@ -1087,34 +1044,6 @@ function fracPendiente(row){
 var ENTREGAS = [];
 function faltaChecklist(row){ return RecepcionCalc.faltaChecklist(esMP(row), statsDe(row)); }
 
-// Accesos directos a lo que hay que resolver. Los avisos ya parpadean en
-// la tabla, pero entre cientos de filas hay que poder aislarlos.
-var FILTRO_COA = false, FILTRO_LOTE = false, FILTRO_CHK = false;
-function toggleFiltroCoa(){
-  FILTRO_COA = !FILTRO_COA;
-  document.getElementById('btn-coa-filtro').style.background = FILTRO_COA ? 'rgba(239,68,68,.20)' : '';
-  renderPedidos();
-}
-function toggleFiltroLote(){
-  FILTRO_LOTE = !FILTRO_LOTE;
-  document.getElementById('btn-lote-filtro').style.background = FILTRO_LOTE ? 'rgba(239,68,68,.20)' : '';
-  renderPedidos();
-}
-function toggleFiltroChk(){
-  FILTRO_CHK = !FILTRO_CHK;
-  document.getElementById('btn-chk-filtro').style.background = FILTRO_CHK ? 'rgba(239,68,68,.20)' : '';
-  renderPedidos();
-}
-function refreshBotonesCalidad(){
-  [['btn-coa-filtro','coa-count',faltaCOA,'COA'],['btn-lote-filtro','lote-count',faltaLote,'LOTE'],['btn-chk-filtro','chk-count',faltaChecklist,'CHK']]
-  .forEach(function(cfg){
-    var n=(DATA.pedidos||[]).filter(cfg[2]).length;
-    var b=document.getElementById(cfg[0]); if(!b) return;
-    b.style.display = n ? 'inline-flex' : 'none';
-    var c=document.getElementById(cfg[1]); if(c) c.textContent=n;
-    if(!n){ if(cfg[3]==='COA'){ FILTRO_COA=false; } else if(cfg[3]==='LOTE'){ FILTRO_LOTE=false; } else { FILTRO_CHK=false; } b.style.background=''; }
-  });
-}
 // Semáforo de un artículo: el MISMO de Stock (SubatirApp.estadoStock),
 // con el tránsito real para la cobertura. Antes "crítico" era la columna
 // SOLICITAR, un texto congelado del Sheet que nadie actualiza.
@@ -1135,8 +1064,7 @@ function isCritical(inv){ return !!String(inv[KEYS.invDesc]||'').trim() && estad
 function renderAll(){
   renderKPIs();
   renderTicker();
-  renderPedidos();
-  populateProveedorFilter();
+  renderHoy();
 }
 
 // ── Mapa moneda desde PRECIOS ──────────────────────────────────
@@ -1210,27 +1138,95 @@ function ocRowMoneda(row){
   return siva > 5000 ? 'PSO' : 'USD';
 }
 
-function renderTicker(){
-  var pedidos    = DATA.pedidos || [];
-  var inv        = DATA.inventario || [];
-  var pendientes = pedidos.filter(isPendiente);
-  var criticos   = inv.filter(isCritical);
-  var sinCOA     = pedidos.filter(faltaCOA);
-  // La plata que FALTA pagar, no la que se pidio: una entrega parcial no
-  // cierra la linea, asi que sin prorratear el importe entero seguia
-  // contando aunque la mercaderia ya estuviera en el deposito.
-  var totalUSD   = plataPendiente(pendientes, 'USD');
-  var totalPSO   = plataPendiente(pendientes, 'PSO');
-  var vals = {
-    'tk-pend':pendientes.length, 'tk-pend2':pendientes.length,
-    'tk-crit':criticos.length,   'tk-crit2':criticos.length,
-    'tk-usd':fmtUSD(totalUSD),   'tk-usd2':fmtUSD(totalUSD),
-    'tk-pso':fmtPSO(totalPSO),   'tk-pso2':fmtPSO(totalPSO),
-    'tk-coa':sinCOA.length,      'tk-coa2':sinCOA.length
-  };
-  Object.keys(vals).forEach(function(id){
-    var el=document.getElementById(id); if(el) el.textContent=vals[id];
+// Lo que hay que mirar hoy, una sola vez para la cinta y la portada
+function lineasAbiertas(){
+  return (DATA.pedidos || []).filter(isPendiente).map(function(p){
+    var est = SubatirApp.llegada.estimar(p[KEYS.fecha], p[KEYS.demora]);
+    return { p: p, est: est, f: est ? SubatirApp.llegada.faltan(est) : null, st: statsDe(p) };
   });
+}
+
+// ── Cinta "HOY" (2.0) ────────────────────────────────────────
+function renderTicker(){
+  var tr = document.getElementById('ticker-track'); if (!tr) return;
+  var ab = lineasAbiertas();
+  var pendientes = ab.map(function(x){ return x.p; });
+  var criticos = (DATA.inventario || []).filter(isCritical);
+  var sinCOA = (DATA.pedidos || []).filter(faltaCOA).length;
+  var ocs = function(l){ var o = {}; l.forEach(function(x){ o[String(x.p[KEYS.orden]||'')] = 1; });
+    var k = Object.keys(o).sort(function(a,b){ return pNum(b) - pNum(a); }); return k; };
+  var atr = ocs(ab.filter(function(x){ return x.f !== null && x.f < 0; }));
+  var hoy = ocs(ab.filter(function(x){ return x.f === 0; }));
+  var it = [];
+  var item = function(txt, alerta){ it.push('<span class="ticker-item' + (alerta ? ' ti-alerta' : '') + '"><span class="ti-dot"></span>' + txt + '</span>'); };
+  if (atr.length) item('Atrasadas: <b>' + atr.length + ' OC</b> · ' + esc(atr.slice(0, 6).join(', ')), true);
+  if (hoy.length) item('Llegan hoy: <b>' + hoy.length + ' OC</b> · ' + esc(hoy.join(', ')), false);
+  item('Por recibir: <b>' + pendientes.length + '</b>', false);
+  if (criticos.length) item('Stock crítico: <b>' + criticos.length + '</b> · ' + criticos.slice(0, 3).map(function(x){ return esc(x[KEYS.invDesc]); }).join(', ') + (criticos.length > 3 ? '…' : ''), true);
+  if (sinCOA) item('Sin COA: <b>' + sinCOA + '</b>', true);
+  item('Falta recibir: <b>' + fmtUSD(plataPendiente(pendientes, 'USD')) + '</b> · <b>' + fmtPSO(plataPendiente(pendientes, 'PSO')) + '</b>', false);
+  var una = it.join('');
+  while (it.length < 4) { it = it.concat(it); una = it.join(''); }
+  tr.innerHTML = una + una;
+}
+
+// ── Portada "Hoy" (2.0) ──────────────────────────────────────
+function hoyItem(oc, titulo, sub, dato, cls){
+  return '<div class="hoy-i"><span class="hoy-oc">' + esc(oc) + '</span>'
+       + '<span class="hoy-t"><b>' + esc(titulo) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>'
+       + '<span class="hoy-d' + (cls ? ' ' + cls : '') + '">' + dato + '</span></div>';
+}
+function hoyGrupo(titulo, n, items, mas, alerta){
+  var MAX = 5;
+  return '<div class="hoy-g"><div class="hoy-gt' + (alerta && n ? ' alerta' : '') + '">' + titulo + ' <b>' + n + '</b></div>'
+       + items.slice(0, MAX).join('')
+       + (items.length > MAX && mas ? '<a class="hoy-mas" href="' + mas + '">y ' + (items.length - MAX) + ' más →</a>' : '')
+       + '</div>';
+}
+function ddmm(est){ return est ? est.slice(8, 10) + '/' + est.slice(5, 7) : ''; }
+
+function renderHoy(){
+  var hc = document.getElementById('hoy-compras'), hr = document.getElementById('hoy-recepcion'), hs = document.getElementById('hoy-stock');
+  if (!hc || !hr || !hs) return;
+  var ab = lineasAbiertas();
+  var linea = function(x, dato, cls){ return hoyItem(x.p[KEYS.orden] || '—', x.p[KEYS.desc] || '—', x.p[KEYS.proveedor] || '', dato, cls); };
+  var porF = function(a, b){ return a.f - b.f; };
+
+  // Compras: lo atrasado y lo que llega en la semana
+  var atr = ab.filter(function(x){ return x.f !== null && x.f < 0; }).sort(porF);
+  var prox = ab.filter(function(x){ return x.f !== null && x.f >= 1 && x.f <= 7; }).sort(porF);
+  var sinEst = ab.filter(function(x){ return x.f === null; }).length;
+  var pend = ab.map(function(x){ return x.p; });
+  hc.innerHTML =
+      hoyGrupo('Atrasadas', atr.length, atr.map(function(x){ return linea(x, (-x.f) + ' d tarde', 'tarde'); }), 'pedidos.html', true)
+    + hoyGrupo('Llegan en 7 días', prox.length, prox.map(function(x){ return linea(x, ddmm(x.est)); }), 'pedidos.html')
+    + '<div class="hoy-pie"><span>Falta recibir <b>' + esc(fmtUSD(plataPendiente(pend, 'USD'))) + '</b> · <b>' + esc(fmtPSO(plataPendiente(pend, 'PSO'))) + '</b></span>'
+    + (sinEst ? '<span>' + sinEst + ' sin fecha estimada</span>' : '') + '</div>';
+  if (!atr.length && !prox.length) hc.innerHTML = '<div class="hoy-vacio">Sin atrasos ni llegadas en los próximos 7 días.</div>' + hc.innerHTML.slice(hc.innerHTML.indexOf('<div class="hoy-pie">'));
+
+  // Recepción: lo que llega hoy, parciales abiertas y faltantes de calidad
+  var hoy = ab.filter(function(x){ return x.f === 0; });
+  var parc = ab.filter(function(x){ return x.st.estado === 'PARCIAL'; });
+  var peds = DATA.pedidos || [];
+  var nCoa = peds.filter(faltaCOA).length, nLote = peds.filter(faltaLote).length, nChk = peds.filter(faltaChecklist).length;
+  hr.innerHTML =
+      hoyGrupo('Llegan hoy', hoy.length, hoy.map(function(x){ return linea(x, 'hoy', 'hoy'); }), 'recepcion.html')
+    + hoyGrupo('Parciales abiertas', parc.length, parc.map(function(x){ return linea(x, 'saldo ' + x.st.saldo.toLocaleString('es-UY')); }), 'recepcion.html')
+    + '<div class="hoy-pie">'
+    + '<a href="recepcion.html?filtro=coa">Sin COA <b>' + nCoa + '</b></a>'
+    + '<a href="recepcion.html?filtro=lote">Sin lote <b>' + nLote + '</b></a>'
+    + '<a href="recepcion.html?filtro=chk">Sin PL-06 <b>' + nChk + '</b></a></div>';
+
+  // Stock: los críticos con la MISMA regla que el módulo (estadoStock).
+  // "Hay que pedir" se calcula sólo en Stock: acá va el enlace, no una
+  // segunda copia de la cuenta de reposición.
+  var crit = (DATA.inventario || []).filter(isCritical).map(function(inv){
+    return hoyItem('', inv[KEYS.invDesc] || '—', '', 'stock ' + pNum(inv[KEYS.invStock]).toLocaleString('es-UY') + ' / mín ' + pNum(inv[KEYS.invMinimo]).toLocaleString('es-UY'), 'tarde');
+  });
+  hs.innerHTML =
+      hoyGrupo('Críticos', crit.length, crit, 'stock.html?filtro=critico', true)
+    + '<div class="hoy-pie"><a href="stock.html?filtro=pedir">Ver qué hay que pedir →</a>'
+    + '<a href="stock.html?filtro=critico">Ver críticos en Stock →</a></div>';
 }
 
 // ── KPIs ───────────────────────────────────────────────────────
@@ -1264,162 +1260,12 @@ function renderKPIs(){
   var cardChk=elChk && elChk.closest('.kpi');
   if(cardChk) cardChk.classList.toggle('kpi-alerta', sinChk.length>0);
 
-  set('kpi-pending-sub',  'de ' + pedidos.length + ' pedidos totales');
-  set('kpi-usd-sub',      'pedidos en dólares');
-  set('kpi-pso-sub',      'pedidos en pesos');
+  // "Por recibir" como en Pedidos y Recepción: cuántas son parciales
+  var parc = pendientes.filter(function(p){ return statsDe(p).estado === 'PARCIAL'; }).length;
+  set('kpi-pending-sub',  parc ? 'incluye ' + parc + (parc === 1 ? ' parcial' : ' parciales') : 'ninguna parcial');
+  set('kpi-usd-sub',      'falta recibir, en dólares');
+  set('kpi-pso-sub',      'falta recibir, en pesos');
   set('kpi-conform-sub',  'sin COA o conformidad');
-}
-
-function clearDashFilters(){
-  ['f-buscar'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
-  ['f-estado','f-proveedor','f-coa'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
-  FILTRO_COA=false; FILTRO_LOTE=false;
-  ['btn-coa-filtro','btn-lote-filtro'].forEach(function(id){ var b=document.getElementById(id); if(b) b.style.background=''; });
-  ['f-desde','f-hasta'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
-  renderPedidos();
-}
-
-// ── Tabla de pedidos ───────────────────────────────────────────
-// Las filas que se ven con los filtros puestos, más recientes primero.
-// Una sola vez: la tabla y el CSV tenían cada uno su copia del filtro.
-function pedidosFiltrados(){
-  var buscar   = (document.getElementById('f-buscar').value || '').toLowerCase();
-  var estado   = document.getElementById('f-estado').value;
-  var provFilt = document.getElementById('f-proveedor').value;
-  var coaFilt  = document.getElementById('f-coa').value;
-  var desde    = document.getElementById('f-desde') ? document.getElementById('f-desde').value : '';
-  var hasta    = document.getElementById('f-hasta') ? document.getElementById('f-hasta').value : '';
-  var rows = (DATA.pedidos || []).filter(function(p){
-    if (FILTRO_COA  && !faltaCOA(p))  return false;
-    if (FILTRO_LOTE && !faltaLote(p)) return false;
-    if (FILTRO_CHK  && !faltaChecklist(p)) return false;
-    if (buscar){
-      var hay = (String(p[KEYS.desc]||'')+' '+String(p[KEYS.proveedor]||'')+' '+String(p[KEYS.orden]||'')).toLowerCase();
-      if (hay.indexOf(buscar) < 0) return false;
-    }
-    if (estado === 'pendiente' && !isPendiente(p)) return false;
-    if (estado === 'recibido'  &&  isPendiente(p)) return false;
-    if (provFilt && String(p[KEYS.proveedor]||'') !== provFilt) return false;
-    if (coaFilt === 'si' && !coaOk(p)) return false;
-    if (coaFilt === 'no' &&  coaOk(p)) return false;
-    var f = String(p[KEYS.fecha]||'');
-    if (desde && f && f < desde) return false;
-    if (hasta && f && f > hasta) return false;
-    return true;
-  });
-  rows.sort(function(a,b){
-    var fa = String(a[KEYS.fecha]||''); var fb = String(b[KEYS.fecha]||'');
-    return fa > fb ? -1 : fa < fb ? 1 : 0;
-  });
-  return rows;
-}
-
-function renderPedidos(){
-  var rows = pedidosFiltrados();
-  set('pedidos-count', rows.length + ' registros');
-  refreshBotonesCalidad();
-
-  var html = '';
-  if (rows.length === 0){
-    html = '<tr><td colspan="11" class="empty">Sin resultados con los filtros actuales.</td></tr>';
-  } else {
-    rows.forEach(function(p){
-      var pend = isPendiente(p);
-      var sinLote = isEmpty(p[KEYS.lote]);
-      var confNorm= String(p[KEYS.conforme]||'').trim().toUpperCase();
-      var hasCOA  = coaOk(p);
-      var hasConf = confNorm === 'SI' || confNorm === 'S' || confNorm === 'SÍ';
-      var st      = statsDe(p);
-      // Los textos vienen de lo que se tipeó en la base: van escapados
-      html += '<tr>';
-      html += '<td style="font-weight:700;color:var(--tl);font-family:\'IBM Plex Mono\',monospace">' + esc(p[KEYS.orden]||'—') + '</td>';
-      html += '<td style="color:var(--mut2)">' + fmtDate(p[KEYS.fecha]) + '</td>';
-      html += '<td style="max-width:130px;overflow:hidden;text-overflow:ellipsis">' + esc(p[KEYS.proveedor]||'—') + '</td>';
-      html += '<td style="max-width:190px;overflow:hidden;text-overflow:ellipsis">' + esc(p[KEYS.desc]||'—') + '</td>';
-      html += '<td style="text-align:right;font-family:\'IBM Plex Mono\',monospace">' + esc(p[KEYS.cantidad]||'—') + '</td>';
-      var mon=ocRowMoneda(p),sivVal=pNum(p[KEYS.siva]);
-      html += '<td style="text-align:right;color:'+(mon==='USD'?'var(--grn)':'var(--tl)')+';font-family:\'IBM Plex Mono\',monospace">'+(sivVal>0?(mon==='USD'?fmtUSD(sivVal):fmtPSO(sivVal)):'—')+'</td>';
-      // Parcial como en Pedidos y Recepción: "Pendiente" a secas escondía
-      // que ya había llegado una parte
-      html += '<td>' + (!pend
-        ? '<span class="pill pill-recibido">✓ ' + fmtDate(p[KEYS.recepcion]) + '</span>'
-        : st.estado === 'PARCIAL'
-          ? '<span class="pill pill-pendiente" title="Recibido '+st.recibido+' de '+st.pedida+'">🟡 Parcial · saldo '+st.saldo+'</span>'
-          : '<span class="pill pill-pendiente">⏳ Pendiente</span>') + '</td>';
-      html += '<td>' + (sinLote
-        // Parpadea solo si hay que resolverlo: materia prima ya recibida
-        ? (faltaLote(p) ? '<span class="pill falta-dato">⚠ Sin lote</span>'
-                        : '<span class="pill pill-sinlote">Sin lote</span>')
-        : '<span style="color:var(--mut2);font-size:11px;font-family:\'IBM Plex Mono\',monospace">' + esc(p[KEYS.lote]) + '</span>'
-          + (faltaLote(p) ? ' <span class="pill falta-dato" title="Una de las entregas se registró sin lote">⚠</span>' : '')) + '</td>';
-      html += '<td>' + (hasCOA ? '<span class="pill pill-ok">✓</span>'
-                : (faltaCOA(p) ? '<span class="pill falta-dato">⚠</span>'
-                               : '<span style="color:var(--mut)">—</span>')) + '</td>';
-      html += '<td>' + (hasConf? '<span class="pill pill-ok">✓</span>' : '<span style="color:var(--mut)">—</span>') + '</td>';
-      html += '</tr>';
-    });
-  }
-  document.getElementById('tbody-pedidos').innerHTML = html;
-}
-
-// ── Exportar CSV ───────────────────────────────────────────────
-function exportarCSV(){
-  // Las filas que se ven en la tabla, con los mismos filtros
-  var rows = pedidosFiltrados();
-
-  if (rows.length === 0){ alert('No hay filas visibles para exportar.'); return; }
-
-  // Cabeceras y valores
-  var cols = [
-    {h:'N° Orden',    k:KEYS.orden},
-    {h:'Fecha',       k:KEYS.fecha},
-    {h:'Proveedor',   k:KEYS.proveedor},
-    {h:'Descripción', k:KEYS.desc},
-    {h:'Cantidad',    k:KEYS.cantidad},
-    {h:'Precio un',   k:KEYS.precio},
-    {h:'s/IVA',       k:KEYS.siva},
-    {h:'c/IVA',       k:KEYS.civa},
-    {h:'F. Recepción',k:KEYS.recepcion},
-    {h:'F. Vto',      k:KEYS.vto},
-    {h:'Lote',        k:KEYS.lote},
-    {h:'COA',         k:KEYS.coa},
-    {h:'Conforme',    k:KEYS.conforme},
-    {h:'Observaciones',k:KEYS.obs}
-  ];
-
-  function csvCell(v){
-    var s = String(v === null || v === undefined ? '' : v);
-    // Si contiene coma, comilla o salto de línea, encerrar en comillas dobles
-    if (s.indexOf(',') >= 0 || s.indexOf('"') >= 0 || s.indexOf('\n') >= 0){
-      return '"' + s.replace(/"/g,'""') + '"';
-    }
-    return s;
-  }
-
-  var lines = [cols.map(function(c){ return csvCell(c.h); }).join(',')];
-  rows.forEach(function(p){
-    lines.push(cols.map(function(c){ return csvCell(p[c.k]); }).join(','));
-  });
-
-  var bom = '﻿'; // BOM UTF-8 para Excel
-  var blob = new Blob([bom + lines.join('\r\n')], {type:'text/csv;charset=utf-8;'});
-  var url  = URL.createObjectURL(blob);
-  var a    = document.createElement('a');
-  var fecha = new Date().toISOString().slice(0,10);
-  a.href     = url;
-  a.download = 'pedidos_subatir_' + fecha + '.csv';
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function(){ URL.revokeObjectURL(url); document.body.removeChild(a); }, 1000);
-}
-
-// ── Populate proveedor filter ──────────────────────────────────
-function populateProveedorFilter(){
-  var sel = document.getElementById('f-proveedor');
-  var proveedores = [...new Set((DATA.pedidos||[]).map(function(p){ return String(p[KEYS.proveedor]||''); }).filter(Boolean))].sort();
-  var html = '<option value="">Todos los proveedores</option>';
-  proveedores.forEach(function(pr){ html += '<option value="'+esc(pr)+'">'+esc(pr)+'</option>'; });
-  sel.innerHTML = html;
 }
 
 // ── Helpers DOM ────────────────────────────────────────────────

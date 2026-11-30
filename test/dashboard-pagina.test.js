@@ -56,7 +56,10 @@ describe('Dashboard: stock critico', () => {
   // sigue en el "Stock crítico" del ticker.
   test('el ticker cuenta lo que esta bajo el minimo, no la columna SOLICITAR', async () => {
     const p = await abrir();
-    assert.strictEqual(String(p.d.el('tk-crit').textContent), '1', 'sólo la Botella Pet: el Doypack sobra aunque diga "solicitar material"');
+    const cinta = p.d.el('ticker-track').innerHTML;
+    assert.match(cinta, /Stock crítico: <b>1<\/b> · Botella Pet x 500 mL/, 'sólo la Botella Pet');
+    assert.doesNotMatch(cinta, /Doypack/, 'el Doypack sobra aunque diga "solicitar material"');
+    assert.match(p.d.el('hoy-stock').innerHTML, /Críticos <b>1<\/b>/, 'la portada cuenta igual');
   });
 
   test('ya no se dibujan la tarjeta, los paneles de stock critico y reposicion ni el aviso rojo', async () => {
@@ -97,15 +100,20 @@ describe('Dashboard: pedidos', () => {
   });
 
   test('"SÍ" cuenta como COA y los textos de la base van escapados', async () => {
-    const p = await abrir({ pedidos: [PED] });
-    const tabla = p.d.el('tbody-pedidos').innerHTML;
-    assert.match(tabla, /Alliance &lt;b&gt;Uruguay&lt;\/b&gt;/);
-    assert.match(tabla, /pill-ok">✓</);
+    // La tabla de pedidos se fue en la 2.0: lo atrasado sale en la portada "Hoy"
+    const p = await abrir({ pedidos: [Object.assign({}, PED, { f_recepcion: null, fecha: '2026-01-02', demora_dias: 3 })] });
+    const hoy = p.d.el('hoy-compras').innerHTML;
+    assert.match(hoy, /Alliance &lt;b&gt;Uruguay&lt;\/b&gt;/);
+    assert.match(hoy, /Atrasadas <b>1<\/b>/);
+    assert.strictEqual(p.w.coaOk(p.run('DATA.pedidos[0]')), true, '"SÍ" con tilde es COA');
   });
 
   test('una linea con entrega parcial se ve como Parcial', async () => {
     const p = await abrir({ pedidos: [Object.assign({}, PED, { f_recepcion: null })],
       entregas: [{ id: 1, pedido_id: 990, cantidad: 30, fecha: '2026-11-25' }] });
-    assert.match(p.d.el('tbody-pedidos').innerHTML, /Parcial · saldo 70/);
+    const rec = p.d.el('hoy-recepcion').innerHTML;
+    assert.match(rec, /Parciales abiertas <b>1<\/b>/);
+    assert.match(rec, /saldo 70/);
+    assert.strictEqual(p.d.el('kpi-pending-sub').textContent, 'incluye 1 parcial', 'mismo rótulo que Pedidos');
   });
 });

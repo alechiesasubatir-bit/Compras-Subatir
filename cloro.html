@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Previsión Cloro — Subatir / Prolimpio</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1518"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1557"/>
 <style>
 :root{ /* propios de este módulo; el resto en sistema.css */
   --agua:#38bdf8;--agua-d:#0369a1;
@@ -140,7 +140,7 @@ tbody td.l{text-align:left;font-family:'DM Sans',sans-serif}
 tbody td.c{text-align:center}
 tbody tr:hover{background:rgba(255,255,255,.025)}
 .tot td{background:rgba(255,255,255,.05);font-weight:700;border-top:1px solid var(--border-b)}
-.art{max-width:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.art{max-width:300px;overflow-wrap:anywhere;line-height:1.25;font-weight:600}   /* 2.0: sin "…" */
 .cod{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
 /* Barra de horizonte (atajo de Configuración) */
 .hz{display:flex;flex-direction:column;gap:3px;min-width:190px}
@@ -383,7 +383,7 @@ details[open] > .cf-sum::before{content:'▾ '}
 .ficha{padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.025);
   border:1px solid var(--border)}
 .ficha h5{font-family:var(--display);font-size:12px;font-weight:700;margin-bottom:2px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  overflow-wrap:anywhere;line-height:1.25}
 .ficha .sub{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-bottom:7px}
 .ficha svg{height:38px}
 .ficha .pie{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px}
@@ -444,14 +444,14 @@ select option{background:#0c1119;color:#e2e8f0}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1518"/>
-<script src="supabase-config.js?v=2026-11-30.1518"></script>
-<script src="tema.js?v=2026-11-30.1518"></script>
-<script src="subatir-app.js?v=2026-11-30.1518"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1557"/>
+<script src="supabase-config.js?v=2026-11-30.1557"></script>
+<script src="tema.js?v=2026-11-30.1557"></script>
+<script src="subatir-app.js?v=2026-11-30.1557"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1518';
+window.APP_VER='2026-11-30.1557';
 </script>
 </head>
 <body>
@@ -463,7 +463,7 @@ window.APP_VER='2026-11-30.1518';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en todas las páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1518"></script>
+  <script src="nav.js?v=2026-11-30.1557"></script>
   <div class="hdr-r">
   </div>
 </header>
@@ -937,7 +937,7 @@ window.APP_VER='2026-11-30.1518';
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-<script src="cloro-calc.js?v=2026-11-30.1518"></script>
+<script src="cloro-calc.js?v=2026-11-30.1557"></script>
 <script>
 // ══════════════════════════════════════════════════════════════
 //  PREVISIÓN CLORO — envasado y compra de MP de la línea de piscinas
@@ -1959,8 +1959,7 @@ function dibujarFichas(){
     }
     s+='</svg>';
     var prox = f.prevision ? num(f.prevision[SEM_ACTUAL-1]) : null;
-    var ritmo = f.demandaH>0 ? f.demandaH/num(PAR.horizonte_semanas) : 0;
-    var cob = (f.stockHoy!=null && ritmo>0) ? f.stockHoy/ritmo : null;
+    var cob = coberturaSem(f);
     return '<div class="ficha anim'+(FOCO===f.prod.id?' on':'')+'" tabindex="0" role="button"'
       +' title="Ver sólo este producto en el gráfico y en la tabla"'
       +' onclick="verProducto('+f.prod.id+')"'
@@ -2024,8 +2023,30 @@ function diaSiguiente(iso){
   return new Date(d.getTime()+86400000).toISOString().slice(0,10);
 }
 
+// Semanas que aguanta el stock al ritmo previsto. Una sola cuenta para la
+// tabla, las fichas y el aviso de poco stock (estaba copiada en dos lados).
+function coberturaSem(f){
+  var ritmo = f.demandaH>0 ? f.demandaH/num(PAR.horizonte_semanas) : 0;
+  return (f.stockHoy!=null && ritmo>0) ? f.stockHoy/ritmo : null;
+}
+var POCO_STOCK_SEM = 4;   // el mismo corte que pinta "medio" en la tabla
+
 function pintarAvisos(){
   var t=temporadaActual(), a=[], fs=filas();
+
+  // 2.0 (30/11/2026): lo que se queda sin stock, arriba de todo. Antes un
+  // producto con 1,8 semanas quedaba en el renglón 10 de la tabla.
+  var poco = fs.map(function(f){ return {f:f, cob:coberturaSem(f)}; })
+    .filter(function(x){ return x.cob!=null && x.cob<POCO_STOCK_SEM; })
+    .sort(function(x,y){ return x.cob-y.cob; });
+  if(poco.length){
+    a.push({t:'urg', txt:'<b>'+poco.length+' producto'+(poco.length===1?'':'s')+' con menos de '+POCO_STOCK_SEM
+      +' semanas de stock:</b> '+poco.map(function(x){
+        var f=x.f;
+        return '<b>'+esc(f.prod.nombre)+'</b> — '+(f.stockHoy<0 ? 'falta envasar' : n1(x.cob)+' sem')
+          +(f.sugerido>0 ? ', sugerido envasar '+n0(f.sugerido)+' u' : '');
+      }).join(' · ')});
+  }
 
   if(!temporadaPrevia(t)){
     a.push({t:'urg', txt:'<b>No hay temporada anterior cargada.</b> Sin ella no se puede prever: '
@@ -2414,7 +2435,7 @@ function cargarPDF(){
     // bump-version.ps1 no la ve —sólo reescribe los ?v= que están en el
     // HTML— y sin esto el navegador podría servir un oc-pdf.js viejo.
     // El literal va PARTIDO a propósito: bump-version.ps1 busca
-    // `oc-pdf.js?v=2026-11-30.1518'oc-pdf.js?v=2026-11-30.1518'+APP_VER.
+    // `oc-pdf.js?v=2026-11-30.1557'oc-pdf.js?v=2026-11-30.1557'+APP_VER.
     // Partido, el patrón no aparece y la versión la pone APP_VER sola.
     .then(function(){ return window.OCPdf ? null : uno('oc-pdf.js'+'?v='+APP_VER); })
     // El logo se precarga solo y es asíncrono. Sin esperarlo, el primer
@@ -2621,9 +2642,7 @@ function pintarTabla(){
     // pegados midiendo cosas distintas.
     var kg = kgDe(p, f.tieneEnv ? f.envSem : f.sugerido);
     var proxSem = f.prevision ? num(f.prevision[SEM_ACTUAL-1]) : null;
-    // Cobertura: cuántas semanas aguanta el stock al ritmo previsto.
-    var ritmo = f.demandaH>0 ? f.demandaH/num(PAR.horizonte_semanas) : 0;
-    var cob = (f.stockHoy!=null && ritmo>0) ? f.stockHoy/ritmo : null;
+    var cob = coberturaSem(f);   // semanas que aguanta el stock
     var cls = (f.stockHoy!=null && f.stockHoy<0 ? 'falta ' : '') + (sinMP ? 'sinmp' : '');
 
     h+='<tr class="'+cls+'">'

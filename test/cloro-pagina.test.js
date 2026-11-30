@@ -42,3 +42,16 @@ test('domingo 22:30 en Uruguay sigue siendo la semana del domingo', () => {
   const lunes = contexto('2026-11-30T12:00:00Z').semanaHoy(T);
   assert.strictEqual(lunes - domingo, 1, 'cambia el lunes, no el domingo a la noche');
 });
+
+// 2.0 (30/11/2026): la cobertura vive en una sola función (tabla, fichas y el
+// aviso de poco stock usaban cada uno su copia)
+test('semanas de stock: una sola cuenta', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'cloro.html'), 'utf8');
+  const ctx = { PAR: { horizonte_semanas: 10 }, num: (x) => +x || 0 };
+  vm.createContext(ctx);
+  vm.runInContext(funcion(html, 'coberturaSem'), ctx);
+  assert.strictEqual(ctx.coberturaSem({ stockHoy: 91, demandaH: 505.6 }).toFixed(1), '1.8');
+  assert.strictEqual(ctx.coberturaSem({ stockHoy: null, demandaH: 100 }), null, 'sin stock no se inventa');
+  assert.strictEqual(ctx.coberturaSem({ stockHoy: 50, demandaH: 0 }), null, 'sin demanda no hay ritmo');
+  assert.strictEqual((html.match(/f\.demandaH\/num\(PAR\.horizonte_semanas\)/g) || []).length, 1, 'no quedan copias');
+});

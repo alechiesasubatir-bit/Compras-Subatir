@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Usuarios · Subatir</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1628"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1630"/>
 <style>
 /* Tokens: sistema.css */
 *{margin:0;padding:0;box-sizing:border-box}
@@ -24,8 +24,9 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
 header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:13px 22px;
   background:rgba(7,9,15,.9);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:200;backdrop-filter:blur(24px)}
 .logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--txt)}
-.logo-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
-  font-family:'Manrope';font-weight:800;color:#fff;background:linear-gradient(135deg,var(--teal),var(--or))}
+/* 2.0: el mismo logo redondo que el resto de la app (antes un cuadrado "SB") */
+.logo-icon{width:38px;height:38px;border-radius:50%;flex-shrink:0;object-fit:cover;display:block;
+  box-shadow:0 0 0 2px rgba(249,115,22,.5),0 0 14px rgba(249,115,22,.25)}
 .logo h1{font-family:'Manrope';font-size:15px;font-weight:800}
 .logo p{font-size:10px;color:var(--mut2)}
 nav{display:flex;gap:3px;flex-wrap:wrap}
@@ -95,25 +96,25 @@ select option,select optgroup{background:#0c1119;color:#e2e8f0}
 select option:checked,select option:hover{background:#14212f;color:#fff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1628"/>
-<script src="supabase-config.js?v=2026-11-30.1628"></script>
-<script src="tema.js?v=2026-11-30.1628"></script>
-<script src="subatir-app.js?v=2026-11-30.1628"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1630"/>
+<script src="supabase-config.js?v=2026-11-30.1630"></script>
+<script src="tema.js?v=2026-11-30.1630"></script>
+<script src="subatir-app.js?v=2026-11-30.1630"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1628';
+window.APP_VER='2026-11-30.1630';
 </script>
 </head>
 <body>
 <header>
   <a class="logo" href="index.html">
-    <div class="logo-icon">SB</div>
+    <img class="logo-icon" src="logo.jpg" alt="Subatir"/>
     <div><h1>Subatir</h1><p>Administración de Usuarios</p></div>
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1628"></script>
+  <script src="nav.js?v=2026-11-30.1630"></script>
   <div class="hdr-r">
     <button class="btn or" onclick="openNew()">➕ Registrar usuario</button>
   </div>

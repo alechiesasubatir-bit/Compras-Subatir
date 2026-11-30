@@ -206,15 +206,6 @@ tbody td{padding:7px 10px;vertical-align:middle;white-space:nowrap}
 .muted{color:var(--muted-l)}
 .empty-td{text-align:center;padding:28px;color:var(--muted);font-size:13px}
 
-/* Status dot */
-.sdot{
-  width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0;
-}
-.sdot.crit{background:var(--red);box-shadow:0 0 7px rgba(239,68,68,.8);animation:pulse-red 1.4s infinite}
-.sdot.medio{background:var(--amber);box-shadow:0 0 6px rgba(245,158,11,.6)}
-.sdot.optimo{background:var(--green);box-shadow:0 0 5px rgba(34,197,94,.4)}
-.sdot.sindato{background:var(--muted);opacity:.6}
-
 /* Mini cobertura bar in table */
 .cob-wrap{display:flex;align-items:center;gap:6px}
 .cob-bar{flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:2px;min-width:40px}
@@ -259,45 +250,6 @@ tbody td{padding:7px 10px;vertical-align:middle;white-space:nowrap}
 .crit-bar-fill{height:100%;border-radius:2px}
 
 /* Sugerencias */
-
-/* ═══ SEMÁFORO GRID ════════════════════════════════════════════ */
-.sem-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
-  gap:10px;
-}
-.sem-card{
-  padding:12px 13px;border-radius:11px;
-  background:rgba(255,255,255,.03);border:1px solid var(--border);
-  transition:transform .18s,border-color .18s;cursor:default;
-  position:relative;overflow:hidden;
-}
-.sem-card:hover{transform:translateY(-2px)}
-.sem-card.crit{
-  background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.3);
-  box-shadow:0 0 0 1px rgba(239,68,68,.12);
-}
-.sem-card.medio{background:rgba(245,158,11,.05);border-color:rgba(245,158,11,.25)}
-.sem-card.optimo{background:rgba(34,197,94,.04);border-color:rgba(34,197,94,.15)}
-.sem-card.sindato{opacity:.55}
-
-.sem-top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
-.sem-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.sem-dot.crit{background:var(--red);box-shadow:0 0 8px rgba(239,68,68,.9);animation:pulse-red 1.3s infinite}
-.sem-dot.medio{background:var(--amber);box-shadow:0 0 6px rgba(245,158,11,.6)}
-.sem-dot.optimo{background:var(--green);box-shadow:0 0 5px rgba(34,197,94,.4)}
-.sem-dot.sindato{background:var(--muted)}
-
-.sem-name{font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.sem-codigo{font-family:var(--mono);font-size:9px;color:var(--muted);position:absolute;top:10px;right:10px}
-
-.sem-stats{display:flex;justify-content:space-between;margin-bottom:6px}
-.sem-stat{font-size:10px;color:var(--muted-l)}
-.sem-stat strong{display:block;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);line-height:1.2}
-
-.sem-gauge-bg{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
-.sem-gauge-fill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.34,1.56,.64,1)}
-.sem-months{font-family:var(--mono);font-size:9px;color:var(--muted-l);margin-top:4px;text-align:right}
 
 /* ═══ MODAL ═══════════════════════════════════════════════════ */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);
@@ -743,21 +695,6 @@ window.APP_VER='2026-11-30.1223';
 
     </div>
   </div><!-- /main-grid -->
-
-  <!-- Semáforo cards grid -->
-  <div class="glass" style="padding:18px">
-    <div class="sec-hdr">
-      <h2>📟 <em>Vista Semáforo — Todos los Artículos</em></h2>
-      <div style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--muted-l)">
-        <span><span class="sdot crit" style="display:inline-block"></span> Crítico</span>
-        <span><span class="sdot medio" style="display:inline-block"></span> Medio</span>
-        <span><span class="sdot optimo" style="display:inline-block"></span> Óptimo</span>
-      </div>
-    </div>
-    <div class="sem-grid" id="sem-grid">
-      <div class="empty-td">Cargando…</div>
-    </div>
-  </div>
 
 </div><!-- /main -->
 
@@ -1660,7 +1597,6 @@ function buildMerged(){
 function renderAll(){
   applyFilters();
   renderTopCrit();
-  renderSemGrid();
   renderChart();
   renderAlertBar();
   populateProvFilter();
@@ -1862,37 +1798,6 @@ function renderTable(){
     html += '</div></td></tr>';
   });
   document.getElementById('tbody').innerHTML = html;
-}
-
-// ─── Semáforo cards ───────────────────────────────────────────
-function renderSemGrid(){
-  var ordered = MERGED.slice().sort(function(a,b){
-    var o={CRITICO:0,SINDATO:1,MEDIO:2,OPTIMO:3};
-    return (o[a.estado]||3)-(o[b.estado]||3);
-  });
-  var html = ordered.map(function(x){
-    var cls = x.estado==='CRITICO'?'crit':x.estado==='MEDIO'?'medio':x.estado==='OPTIMO'?'optimo':'sindato';
-    // cobertura null → sin dato de consumo
-    var cob = x.cobertura !== null ? x.cobertura : null;
-    var cobPct   = cob !== null ? Math.min(100, (cob/6)*100) : (x.pct||0);
-    var cobColor = cobPct<20?'var(--red)':cobPct<50?'var(--amber)':'var(--green)';
-    var cobLabel = cob !== null ? cob.toFixed(1)+' meses' : '—';
-    var stLabel  = x.stock>0?fmtN(x.stock)+(x.unidad?' '+x.unidad:''):'—';
-    var minLabel = x.minimo>0?fmtN(x.minimo)+(x.unidad?' '+x.unidad:''):'—';
-
-    return '<div class="sem-card '+cls+'" onclick="openDetail(\''+esc(x.desc)+'\')" title="'+esc(x.desc)+'">'
-      +'<div class="sem-codigo">'+esc(x.codigo||'')+'</div>'
-      +'<div class="sem-top"><div class="sem-dot '+cls+'"></div><div class="sem-name">'+esc(x.desc.slice(0,32))+'</div></div>'
-      +'<div class="sem-stats">'
-      +'<div class="sem-stat"><strong>'+stLabel+'</strong>Stock</div>'
-      +'<div class="sem-stat"><strong>'+minLabel+'</strong>Mínimo</div>'
-      +'<div class="sem-stat"><strong style="color:'+cobColor+'">'+cobLabel+'</strong>Cobertura</div>'
-      +'</div>'
-      +'<div class="sem-gauge-bg"><div class="sem-gauge-fill" style="width:'+cobPct+'%;background:'+cobColor+'"></div></div>'
-      +'<div class="sem-months">'+(x.proveedor?'✈ '+x.proveedor.slice(0,22):'')+'</div>'
-      +'</div>';
-  }).join('');
-  document.getElementById('sem-grid').innerHTML = html || '<div class="empty-td">Sin datos de inventario.</div>';
 }
 
 // ─── Top críticos ─────────────────────────────────────────────

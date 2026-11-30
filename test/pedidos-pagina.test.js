@@ -175,3 +175,80 @@ describe('pedidos.html: resumen y detalle', () => {
     assert.match(p.d.el('detail-grid').innerHTML, /Atraso<\/div><div class="detail-value">\+\d+ días de atraso/);
   });
 });
+
+// Versión 2.0 (30/11/2026): revisión de diseño de Pedidos
+describe('pedidos.html: 2.0', () => {
+  const pend = (o) => Object.assign({}, FILA, { 'F.Recepción': '' }, o);
+
+  test('abre en Pendientes y "Ver todas" muestra también las recibidas', () => {
+    const p = abrir({ filas: [pend({ __row: 1 }), Object.assign({}, FILA, { __row: 2 })] });
+    p.d.el('f-estado').value = 'pendiente';
+    p.run('applyFilters()');
+    assert.strictEqual(p.run('FILTERED.length'), 1);
+    assert.strictEqual(p.d.el('todas-count').textContent, 2);
+    assert.strictEqual(p.d.el('btn-ver-todas').style.display, 'inline-flex');
+    p.run('verTodas()');
+    assert.strictEqual(p.run('FILTERED.length'), 2);
+    assert.strictEqual(p.d.el('btn-ver-todas').style.display, 'none');
+    p.run('clearFilters()');
+    assert.strictEqual(p.d.el('f-estado').value, 'pendiente', 'limpiar vuelve a la vista de todos los días');
+  });
+
+  test('"Falta COA" pasa a Todas: lo que reclama son líneas ya recibidas', () => {
+    const p = abrir({ filas: [pend({ __row: 1 })] });
+    p.d.el('f-estado').value = 'pendiente';
+    p.run('toggleFiltroCoa()');
+    assert.strictEqual(p.d.el('f-estado').value, '');
+  });
+
+  test('los renglones de una misma OC van agrupados sin perder datos', () => {
+    const a = pend({ __row: 1, 'Descripción': 'Soda caustica' });
+    const b = pend({ __row: 2, 'Descripción': 'Hipoclorito' });
+    const c = pend({ __row: 3, 'N° Orden': '1089', 'Descripción': 'Vaselina' });
+    const p = abrir({ filas: [a, b, c] });
+    p.run('FILTERED = DATA_DISPLAY.slice(); renderTable()');
+    const html = p.d.el('tbody').innerHTML;
+    const filas = html.split('<tr').slice(1);
+    assert.match(filas[0], /class="[^"]*oc-sigue/);
+    assert.match(filas[1], /class="[^"]*oc-cont/);
+    assert.match(filas[2], /class="[^"]*oc-ini/);
+    // el número y el proveedor se siguen viendo en el renglón agrupado
+    assert.match(filas[1], /1090/);
+    assert.match(filas[1], /Quimica SA/);
+    assert.doesNotMatch(html, /text-overflow:ellipsis/);
+  });
+
+  test('los importes llevan la moneda como prefijo, sin pintar la cifra de verde', () => {
+    const p = abrir({ filas: [pend({ __row: 1 }), pend({ __row: 2, 'N° Orden': '1091', '$/U$S': '$', 's/iva': 5000, 'c/iva': 6100 })] });
+    p.run('FILTERED = DATA_DISPLAY.slice(); renderTable()');
+    const html = p.d.el('tbody').innerHTML;
+    assert.match(html, /<span class="mon mon-usd">U\$S<\/span>200/);
+    assert.match(html, /<span class="mon mon-pso">\$<\/span>5\.000/);
+    assert.doesNotMatch(html, /color:var\(--grn\)/);
+  });
+
+  test('sólo "Recibir" va con color; ya completa, "Entregas" queda sobrio', () => {
+    const p = abrir({ filas: [pend({ __row: 1 }), Object.assign({}, FILA, { __row: 2, 'N° Orden': '1091' })] });
+    p.run('FILTERED = DATA_DISPLAY.slice(); renderTable()');
+    const html = p.d.el('tbody').innerHTML;
+    assert.match(html, /btn-recibir[^>]*>Recibir</);
+    assert.match(html, /btn-quieto[^>]*>Entregas</);
+  });
+
+  test('la cinta HOY muestra las atrasadas y lo que falta recibir, no eslóganes', () => {
+    const p = abrir({ filas: [pend({ __row: 1, Fecha: '2026-01-01', 'Demora días': 5 })] });
+    p.run('updateKPIs()');
+    const html = p.d.el('ticker-track').innerHTML;
+    assert.match(html, /Atrasadas: <b>1 OC<\/b> · 1090/);
+    assert.match(html, /Falta recibir: <b>U\$S 200<\/b>/);
+    assert.doesNotMatch(html, /Gestión integral/);
+  });
+
+  test('los errores de la base se explican en castellano', () => {
+    const p = abrir();
+    assert.match(p.w.errTxt('new row violates row-level security policy for table "pedidos"'), /No tenés permiso/);
+    assert.match(p.w.errTxt('TypeError: Failed to fetch'), /No hay conexión/);
+    assert.match(p.w.errTxt('duplicate key value violates unique constraint'), /repetido/);
+    assert.match(p.w.errTxt('algo raro'), /^La base no aceptó el cambio: algo raro$/);
+  });
+});

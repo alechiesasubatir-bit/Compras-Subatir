@@ -168,3 +168,28 @@ describe('precios.html: 2.0', () => {
     assert.strictEqual(p.run('CAT_SORT.k'), 'proveedor');
   });
 });
+
+// Versión 2.0 (30/11/2026): revisión de diseño de Proveedores
+describe('proveedores.html: 2.0', () => {
+  function prov() {
+    const p = abrir('proveedores.html');
+    p.w.__C = CTT; p.w.__P = PED; p.w.__R = PRC;
+    p.run('RAW_CTT=__C; RAW_PED=__P; RAW_PRC=__R; detectCttKeys(); buildProvs();');
+    return p;
+  }
+
+  test('la ficha ya no tiene el anillo "Score" y los indicadores no lo promedian', () => {
+    const p = prov();
+    p.run('renderDetail(PROVS["QUIMICA ORIENTAL S.A."]); renderKPIs();');
+    assert.doesNotMatch(p.d.el('pdetail').innerHTML, /SCORE|ring-val/);
+    assert.ok(!('k-score' in p.d.els));
+  });
+
+  test('la cinta HOY trae datos de proveedores, no eslóganes', () => {
+    const p = prov();
+    p.run('renderKPIs();');
+    const html = p.d.el('ticker-track').innerHTML;
+    assert.match(html, /Con OC en los últimos 90 días: <b>\d+<\/b> de \d+/);
+    assert.doesNotMatch(html, /cadena de suministro/);
+  });
+});

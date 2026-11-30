@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1500"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1507"/>
 <style>
 /* ═══ DESIGN SYSTEM ══════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -102,7 +102,7 @@ nav{display:flex;gap:3px;flex-wrap:wrap;flex:1}
 .main{padding:20px 24px;max-width:1600px;margin:0 auto;width:100%}
 
 /* ── KPI strip ───────────────────────────────────────────── */
-.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
 .kpi{
   padding:12px 14px;position:relative;overflow:hidden;
   transition:transform .2s,box-shadow .2s;cursor:default;
@@ -157,6 +157,10 @@ nav{display:flex;gap:3px;flex-wrap:wrap;flex:1}
 
 /* ── Provider list ────────────────────────────────────────── */
 .plist{padding:16px}
+/* 2.0: la lista de 66 se desplaza dentro de su columna. Antes medía unos
+   4.500px y al tocar un proveedor de abajo la ficha aparecía arriba de
+   todo, fuera de la pantalla: parecía que no pasaba nada. */
+#plist-items{max-height:calc(100vh - 250px);min-height:320px;overflow-y:auto;padding-right:4px}
 .plist-search{
   display:flex;align-items:center;gap:8px;
   background:rgba(255,255,255,.05);border:1px solid var(--bdr);
@@ -183,7 +187,7 @@ nav{display:flex;gap:3px;flex-wrap:wrap;flex:1}
   font-family:'Manrope',sans-serif;font-weight:800;font-size:13px;
 }
 .pitem-info{flex:1;min-width:0}
-.pitem-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Manrope',sans-serif}
+.pitem-name{font-size:12px;font-weight:600;overflow-wrap:anywhere;line-height:1.25;font-family:'Manrope',sans-serif}
 .pitem-meta{font-size:10px;color:var(--mut2);margin-top:2px}
 
 /* ── Provider detail ──────────────────────────────────────── */
@@ -205,16 +209,8 @@ nav{display:flex;gap:3px;flex-wrap:wrap;flex:1}
 .ficha-title p{font-size:12px;color:var(--mut2);margin-top:3px}
 .ficha-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 
-/* Score ring */
-.ring-wrap{text-align:center;flex-shrink:0}
-.ring{position:relative;width:60px;height:60px}
-.ring svg{width:60px;height:60px;transform:rotate(-90deg)}
-.ring-val{
-  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:14px;
-}
+/* (El anillo "Score" de la ficha se sacó en la 2.0) */
 
-/* Contact grid */
 .cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;margin-bottom:14px}
 .cc{background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:9px;padding:11px 13px}
 .cc-lbl{font-size:9px;color:var(--mut2);text-transform:uppercase;letter-spacing:.5px;font-family:'Manrope',sans-serif;font-weight:700;margin-bottom:4px}
@@ -367,14 +363,14 @@ select option,select optgroup{background:#0c1119;color:#e2e8f0}
 select option:checked,select option:hover{background:#14212f;color:#fff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1500"/>
-<script src="supabase-config.js?v=2026-11-30.1500"></script>
-<script src="tema.js?v=2026-11-30.1500"></script>
-<script src="subatir-app.js?v=2026-11-30.1500"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1507"/>
+<script src="supabase-config.js?v=2026-11-30.1507"></script>
+<script src="tema.js?v=2026-11-30.1507"></script>
+<script src="subatir-app.js?v=2026-11-30.1507"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1500';
+window.APP_VER='2026-11-30.1507';
 </script>
 </head>
 <body>
@@ -388,10 +384,10 @@ window.APP_VER='2026-11-30.1500';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1500"></script>
+  <script src="nav.js?v=2026-11-30.1507"></script>
   <div class="hdr-r">
     <button class="btn btn-sm pri" onclick="openModal()">+ Proveedor</button>
-    <button class="btn btn-sm sec" onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn btn-sm" onclick="exportCSV()">⬇ CSV</button>
   </div>
 </header>
 <style>
@@ -403,16 +399,10 @@ window.APP_VER='2026-11-30.1500';
 
 <!-- ── Ticker banner ─────────────────────────────────────────── -->
 <div class="ticker-bar">
-  <span class="ticker-label">⬡ PROV</span>
-  <div class="ticker-track">
-    <span class="ticker-item"><span class="ti-dot"></span>Directorio de Proveedores — <b>Subatir S.A. / Prolimpio</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Contactos, condiciones y documentación actualizada</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Historial de compras y evaluación por proveedor</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Gestión integral de la cadena de suministro</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Directorio de Proveedores — <b>Subatir S.A. / Prolimpio</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Contactos, condiciones y documentación actualizada</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Historial de compras y evaluación por proveedor</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Gestión integral de la cadena de suministro</span>
+  <span class="ticker-label">HOY</span>
+  <!-- 2.0: lo arma pintarCinta() (antes: frases fijas) -->
+  <div class="ticker-track" id="ticker-track">
+    <span class="ticker-item"><span class="ti-dot"></span>Cargando…</span>
   </div>
 </div>
 
@@ -423,7 +413,6 @@ window.APP_VER='2026-11-30.1500';
     <div class="glass kpi"><div class="knum c-pu" id="k-total">—</div><div class="ksub">Total proveedores</div></div>
     <div class="glass kpi"><div class="knum c-gr" id="k-activos">—</div><div class="ksub">Con pedidos activos</div></div>
     <div class="glass kpi"><div class="knum c-or" id="k-arts">—</div><div class="ksub">Artículos cubiertos</div></div>
-    <div class="glass kpi"><div class="knum c-tl" id="k-score">—</div><div class="ksub">Score prom. calidad</div></div>
     <div class="glass kpi"><div class="knum c-gr" id="k-conf">—</div><div class="ksub">% conformes c/COA</div></div>
   </div>
 
@@ -665,11 +654,11 @@ function smartFetch(url,ok,err){
 function load(){
   if(!URL_AS){
     document.getElementById('plist-items').innerHTML=
-      '<div class="empty"><p>Configurá la URL del Apps Script en el <a href="index.html" style="color:var(--tl)">Dashboard</a>.</p></div>';
+      '<div class="empty"><p>No se pudo conectar con la base de datos.</p></div>';
     return;
   }
   smartFetch(URL_AS+'?action=getData&_t='+Date.now(), onData, function(e){
-    toast('Error de conexión: '+e,'err');
+    toast(errTxt('conexión '+((e&&e.message)||e)),'err');
     document.getElementById('plist-items').innerHTML='<div class="empty"><p>Error al cargar datos.</p></div>';
   });
 }
@@ -862,8 +851,6 @@ function renderKPIs(){
   var activos=names.filter(function(n){return PROVS[n].totalOrders>0;});
   var arts=new Set();
   names.forEach(function(n){PROVS[n].articulos.forEach(function(a){arts.add(a);});});
-  var scores=names.map(function(n){return PROVS[n].qScore;}).filter(function(s){return s>0;});
-  var avgScore=scores.length?Math.round(scores.reduce(function(a,b){return a+b;},0)/scores.length):0;
 
   var totPed=0, confPed=0, coaPed=0;
   RAW_PED.forEach(function(r){
@@ -879,8 +866,29 @@ function renderKPIs(){
   set('k-total',  names.length);
   set('k-activos',activos.length);
   set('k-arts',   arts.size);
-  set('k-score',  avgScore?avgScore+'%':'—');
   set('k-conf',   totPed?confPct+'%':'—');
+  pintarCinta(names);
+}
+
+// ── Cinta "HOY" (2.0, 30/11/2026) ─────────────────────────────
+// Lo que conviene mirar de los proveedores: a quién no se le puede
+// avisar (sin contacto), a quién se le debe mercadería y quién se enfrió.
+function pintarCinta(names){
+  var tr = document.getElementById('ticker-track'); if (!tr) return;
+  var it = [];
+  var item = function(txt, alerta){ it.push('<span class="ticker-item' + (alerta ? ' ti-alerta' : '') + '"><span class="ti-dot"></span>' + txt + '</span>'); };
+  var nom = function(n){ return esc(proper(PROVS[n].displayName || n)); };
+  var sinCtt = names.filter(function(n){ var q = PROVS[n]; return q.totalOrders > 0 && !q.email && !q.tel && !q.cel; });
+  var conPend = names.filter(function(n){ return PROVS[n].pendOrders > 0; })
+    .sort(function(a,b){ return PROVS[b].pendOrders - PROVS[a].pendOrders; });
+  var activos = names.filter(function(n){ var q = PROVS[n]; return q.lastOCDate && isRecent(q.lastOCDate, 90); });
+  if (sinCtt.length) item('Sin datos de contacto: <b>' + sinCtt.length + '</b> · ' + sinCtt.slice(0, 4).map(nom).join(', ') + (sinCtt.length > 4 ? '…' : ''), true);
+  if (conPend.length) item('Con mercadería por recibir: <b>' + conPend.length + '</b> · ' + conPend.slice(0, 5).map(function(n){
+    return nom(n) + ' (' + PROVS[n].pendOrders + ')'; }).join(', ') + (conPend.length > 5 ? '…' : ''), false);
+  item('Con OC en los últimos 90 días: <b>' + activos.length + '</b> de ' + names.length, false);
+  var una = it.join('');
+  while (it.length < 4) { it = it.concat(it); una = it.join(''); }
+  tr.innerHTML = una + una;
 }
 
 function checkAlerts(){
@@ -913,7 +921,7 @@ function renderList(){
   if(!allNames.length){
     document.getElementById('plist-items').innerHTML=
       '<div class="empty"><p style="color:var(--mut2)">No hay proveedores cargados.</p>'
-      +'<p style="font-size:11px;margin-top:6px;color:var(--mut)">Verificá que la hoja "Directorio de Contactos" tenga datos en el Apps Script.</p></div>';
+      +'<p style="font-size:11px;margin-top:6px;color:var(--mut)">Revisá que haya proveedores cargados o probá recargar la página.</p></div>';
     return;
   }
   if(!names.length){
@@ -928,7 +936,7 @@ function renderList(){
     var recBadge=p.totalOrders>0
       ? (rec
           ? '<span class="badge-rec" title="OC en los últimos 90 días">●&nbsp;ACTIVO</span>'
-          : '<span class="badge-rec old" title="Sin OC recientes">SIN OC REC.</span>')
+          : '<span class="badge-rec old" title="Sin OC en los últimos 90 días">SIN OC 90 D</span>')
       : '';
     return '<div class="pitem'+selCls+'" onclick="selectProv(\''+n.replace(/'/g,"\\'")+'\')">'
       +'<div class="pitem-av" style="background:'+col[0]+';color:'+col[1]+'">'+avatar(p.displayName||n)+'</div>'
@@ -945,18 +953,19 @@ function renderList(){
 }
 
 // ── Select provider ───────────────────────────────────────────────
+function errTxt(m){ return SubatirApp.errTxt(m); }
 function selectProv(key){
   SEL=key;
   renderList();
   renderDetail(PROVS[key]);
+  // Si se estaba leyendo más abajo, la ficha nueva se trae a la vista
+  var d=document.getElementById('pdetail');
+  if(d && d.getBoundingClientRect && d.getBoundingClientRect().top<0 && d.scrollIntoView) d.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function renderDetail(p){
   if(!p) return;
   var col=provColor(p.normName||p.displayName);
-  var sc=p.score||0, scC=scoreColor(sc);
-  var dash=Math.round(2*Math.PI*24*sc/100);
-  var gap =Math.round(2*Math.PI*24*(1-sc/100));
   var html='';
 
   // Ficha header
@@ -977,14 +986,8 @@ function renderDetail(p){
       : '<span class="badge-rec old">Sin OC en 90d</span>';
   }
   html+='</div></div>';
-  // Score ring
-  html+='<div class="ring-wrap">'
-    +'<div class="ring">'
-    +'<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/>'
-    +'<circle cx="28" cy="28" r="24" fill="none" stroke="'+scC+'" stroke-width="5" stroke-dasharray="'+dash+' '+gap+'" stroke-linecap="round"/></svg>'
-    +'<div class="ring-val" style="color:'+scC+'">'+sc+'</div></div>'
-    +'<div style="font-size:9px;color:var(--mut);margin-top:3px;font-family:Manrope,sans-serif;font-weight:700;letter-spacing:.3px">SCORE</div>'
-  +'</div>';
+  // El anillo "Score" se sacó en la 2.0 (30/11/2026): daba 100 a casi
+  // todos y parecía una medición. La calidad la dicen las insignias.
   html+='</div>'; // ficha-hdr
 
   html+='<div style="display:flex;justify-content:flex-end;margin-bottom:10px">'
@@ -1056,7 +1059,7 @@ function renderDetail(p){
       html+='<tr>'
         +'<td class="mono">'+esc(String(orden||'—'))+'</td>'
         +'<td class="mono">'+esc(String(fecha||'—'))+'</td>'
-        +'<td style="max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(String(desc||'—'))+'</td>'
+        +'<td style="max-width:260px;overflow-wrap:anywhere">'+esc(String(desc||'—'))+'</td>'
         +'<td class="mono">'+esc(String(cant||'—'))+'</td>'
         +'<td class="mono">'+fmtMon(SubatirApp.num(pu),monDe(r))+'</td>'
         +'<td class="mono">'+fmtMon(SubatirApp.num(civa),monDe(r))+'</td>'
@@ -1197,11 +1200,11 @@ function saveProveedor(){
     : SubatirApp.write({action:'addRow',    sheetKey:'contactos', fields:JSON.stringify(fields)});
   op.then(function(d){
     bloquear(false);
-    if(d && d.error){ toast('Error: '+d.error,'err'); return; }
+    if(d && d.error){ toast(errTxt(d.error),'err'); return; }
     closeModal();
     toast('Proveedor guardado ✓','ok');
     load(); // recarga desde la base de datos
-  }).catch(function(e){ bloquear(false); toast('Error: '+((e&&e.message)||e),'err'); });
+  }).catch(function(e){ bloquear(false); toast(errTxt(e),'err'); });
 }
 // Con dos toques en Guardar se cargaban dos fichas del mismo proveedor
 var GUARDANDO=false;
@@ -1214,7 +1217,7 @@ function updateSyncUI(){}
 function syncPending(){
   var pending=(LOCAL.pendingSync||[]).slice();
   if(!pending.length){ toast('No hay cambios pendientes.','tinf'); return; }
-  if(!URL_AS){ toast('Sin URL de Apps Script configurada.','err'); return; }
+  if(!URL_AS){ toast('No se pudo conectar con la base de datos.','err'); return; }
   toast('Sincronizando '+pending.length+' cambio(s)…','tinf');
   var i=0, errors=0;
   function next(){

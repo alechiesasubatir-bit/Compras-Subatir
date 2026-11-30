@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1413"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1437"/>
 <style>
 /* ═══ DESIGN SYSTEM — idéntico a index.html ══════════════════ */
 /* Tokens: sistema.css */
@@ -264,7 +264,7 @@ nav{display:flex;gap:3px;flex-wrap:wrap}
 .pbar-lbl{font-family:var(--mono);font-size:9px;color:var(--muted-l);margin-top:2px}
 
 /* ═══ MAIN GRID ════════════════════════════════════════════════ */
-.main-grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
+.main-grid{display:grid;grid-template-columns:1fr;gap:16px}
 /* min-width:0: si no, la tabla estira la columna en vez de deslizarse en su .tbl-wrap */
 .main-grid > *{min-width:0}
 @media(max-width:940px){.main-grid{grid-template-columns:1fr}}
@@ -286,7 +286,13 @@ nav{display:flex;gap:3px;flex-wrap:wrap}
   color:var(--text);outline:none;cursor:pointer;}
 .fi:focus{border-color:var(--orange)}
 select.fi option{background:var(--bg2);color:var(--text)}
-.tbl-wrap{overflow:auto;max-height:440px}
+/* 2.0: la tabla llega hasta el borde de la pantalla (antes 440px: se
+   veían 10 renglones de 233) y nada se corta con "…" */
+.tbl-wrap{overflow:auto;max-height:max(440px,calc(100vh - 170px))}
+#cat-table tbody td:nth-child(1),#cat-table tbody td:nth-child(4){white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+/* Calificación "Buena": texto quieto; sólo Regular / Mala con color */
+.rp.rp-b{background:none;border-color:transparent;color:var(--muted-l);font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:11px}
 thead{position:sticky;top:0;z-index:10}
 thead th{padding:8px 10px;text-align:left;white-space:nowrap;
@@ -301,20 +307,6 @@ tbody td{padding:7px 10px;vertical-align:middle;white-space:nowrap}
 .muted{color:var(--muted-l)}
 .empty-td{text-align:center;padding:28px;color:var(--muted);font-size:13px}
 
-/* ─── Ranking proveedores ───────────────────────────────────── */
-.prov-rank-list{display:flex;flex-direction:column;gap:7px;max-height:320px;overflow-y:auto}
-.prov-rank-item{
-  padding:10px 12px;border-radius:10px;
-  background:rgba(255,255,255,.03);border:1px solid var(--border);
-  cursor:pointer;transition:border-color .15s;
-}
-.prov-rank-item:hover{border-color:rgba(249,115,22,.35)}
-.pri-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.pri-rank{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--orange);width:20px}
-.pri-name{font-size:12px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pri-arts{font-family:var(--mono);font-size:10px;color:var(--muted-l)}
-.pri-stars{display:flex;gap:4px}
-.star-dot{width:6px;height:6px;border-radius:50%}
 
 /* ─── Evolución de Precios ──────────────────────────────────── */
 .hist-wrap{height:200px;position:relative}
@@ -375,14 +367,14 @@ select option,select optgroup{background:#0c1119;color:#e2e8f0}
 select option:checked,select option:hover{background:#14212f;color:#fff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1413"/>
-<script src="supabase-config.js?v=2026-11-30.1413"></script>
-<script src="tema.js?v=2026-11-30.1413"></script>
-<script src="subatir-app.js?v=2026-11-30.1413"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1437"/>
+<script src="supabase-config.js?v=2026-11-30.1437"></script>
+<script src="tema.js?v=2026-11-30.1437"></script>
+<script src="subatir-app.js?v=2026-11-30.1437"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1413';
+window.APP_VER='2026-11-30.1437';
 </script>
 </head>
 <body>
@@ -398,7 +390,7 @@ window.APP_VER='2026-11-30.1413';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1413"></script>
+  <script src="nav.js?v=2026-11-30.1437"></script>
   <div class="hdr-r">
     <button class="btn btn-ghost btn-sm" onclick="exportCSV()" id="btn-csv" style="display:none">⬇ CSV</button>
     <button class="btn btn-orange btn-sm" onclick="openNew()" id="btn-new">＋ Nuevo precio</button>
@@ -442,12 +434,6 @@ window.APP_VER='2026-11-30.1413';
       <div class="klbl">Con competencia</div>
       <div class="knum c-gr" id="k-comp">—</div>
       <div class="ksub">artículos con 2+ proveedores</div>
-    </div>
-    <div class="glass kpi kpi-avg">
-      <div class="kico">💰</div>
-      <div class="klbl">Precio mín. promedio USD</div>
-      <div class="knum c-gold" id="k-avg">—</div>
-      <div class="ksub">mejor precio por artículo</div>
     </div>
     <div class="glass kpi kpi-upd">
       <div class="kico">📅</div>
@@ -534,18 +520,18 @@ window.APP_VER='2026-11-30.1413';
         <table id="cat-table">
           <thead>
             <tr>
-              <th onclick="catSort('articulo')">Artículo</th>
+              <th data-sort="articulo" tabindex="0" onclick="catSort('articulo')">Artículo</th>
               <th>Categoría</th>
-              <th onclick="catSort('codigo')">Código</th>
-              <th onclick="catSort('proveedor')">Proveedor</th>
-              <th onclick="catSort('precioUSD')" class="num">USD s/IVA</th>
-              <th onclick="catSort('precioPSO')" class="num">$ s/IVA</th>
+              <th data-sort="codigo" tabindex="0" onclick="catSort('codigo')">Código</th>
+              <th data-sort="proveedor" tabindex="0" onclick="catSort('proveedor')">Proveedor</th>
+              <th data-sort="precioUSD" tabindex="0" onclick="catSort('precioUSD')" class="num">USD s/IVA</th>
+              <th data-sort="precioPSO" tabindex="0" onclick="catSort('precioPSO')" class="num">$ s/IVA</th>
               <th>Calidad</th>
               <th>Atención</th>
               <th>Demora</th>
-              <th onclick="catSort('pago')">Pago</th>
-              <th onclick="catSort('fecha')">Actualizado</th>
-              <th style="text-align:center">✎</th>
+              <th data-sort="pago" tabindex="0" onclick="catSort('pago')">Pago</th>
+              <th data-sort="fecha" tabindex="0" onclick="catSort('fecha')">Actualizado</th>
+              <th style="text-align:center"></th>
             </tr>
           </thead>
           <tbody id="cat-tbody">
@@ -555,31 +541,17 @@ window.APP_VER='2026-11-30.1413';
       </div>
     </div>
 
-    <!-- Columna derecha -->
-    <div style="display:flex;flex-direction:column;gap:14px">
-
-      <!-- Ranking proveedores -->
-      <div class="glass" style="padding:16px">
-        <div class="sh">
-          <h2>🏆 <em>Ranking Proveedores</em></h2>
-          <span class="badge b-or" id="prov-cnt">—</span>
-        </div>
-        <div class="prov-rank-list" id="prov-rank-list">
-          <div class="empty-td">Cargando…</div>
-        </div>
+    <!-- "Más competidos" (2.0): franja debajo de la tabla. El "Ranking
+         Proveedores" se sacó: los 12 que mostraba tenían Score 100 y sólo
+         los ordenaba por cantidad de artículos. -->
+    <div class="glass" style="padding:16px">
+      <div class="sh">
+        <h2>⚡ <em>Más Competidos</em></h2>
+        <span class="badge b-gr" id="comp-cnt-badge">—</span>
       </div>
-
-      <!-- Top artículos con más opciones -->
-      <div class="glass" style="padding:16px">
-        <div class="sh">
-          <h2>⚡ <em>Más Competidos</em></h2>
-          <span class="badge b-gr" id="comp-cnt-badge">—</span>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto" id="comp-list">
-          <div class="empty-td">Cargando…</div>
-        </div>
+      <div class="comp-grid" id="comp-list">
+        <div class="empty-td">Cargando…</div>
       </div>
-
     </div>
   </div><!-- /main-grid -->
 
@@ -691,7 +663,7 @@ var ED_REF = null;    // referencia de la fila abierta en el modal
 // ─── Init ─────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', function(){
   if (!URL_AS){
-    toast('Sin URL de Apps Script configurada. Configurá desde el Dashboard.','err');
+    toast('No se pudo conectar con la base de datos.','err');
     document.getElementById('cat-tbody').innerHTML =
       '<tr><td colspan="12" class="empty-td">⚠ <a href="index.html" style="color:var(--orange)">Configurar URL →</a></td></tr>';
   } else { load(); }
@@ -721,7 +693,7 @@ function load(){
   setLoading(true);
   smartFetch(URL_AS + '?action=getData&t=' + Date.now(),
     function(d){
-      if(d.error){setLoading(false);toast('Error: '+d.error,'err');return;}
+      if(d.error){setLoading(false);toast('No se pudieron leer los precios. '+errTxt(d.error),'err');return;}
       RAW_SERVER = d.precios  || [];
       RAW     = applyLocal(RAW_SERVER);
       HIST    = d.historial|| [];
@@ -752,7 +724,7 @@ function load(){
       updateSyncUI();
       setLoading(false);
     },
-    function(e){setLoading(false);toast('Error de conexión: '+e.message,'err');}
+    function(e){setLoading(false);toast(errTxt('conexión '+e.message),'err');}
   );
 }
 function refresh(){load();}
@@ -823,9 +795,9 @@ function buildGroups(){
 
 // ─── Render all ───────────────────────────────────────────────
 function renderAll(){
+  SubatirApp.enlazarRotulos();   // rótulos del formulario unidos a su campo (no repite)
   updateKPIs();
   filterCatalog();
-  renderProvRanking();
   renderCompList();
   populateFilters();
   document.getElementById('btn-csv').style.display='inline-flex';
@@ -837,13 +809,8 @@ function updateKPIs(){
   var provCount = PROVLIST.length;
   var compCount = ARTLIST.filter(function(a){return GROUPS[a].length>1;}).length;
 
-  // Precio mínimo promedio por artículo
-  var minPrices=[];
-  ARTLIST.forEach(function(a){
-    var prices=GROUPS[a].map(function(r){return pn(r[PK.precioUSD]);}).filter(function(p){return p>0;});
-    if(prices.length) minPrices.push(Math.min.apply(null,prices));
-  });
-  var avgMin = minPrices.length ? (minPrices.reduce(function(s,p){return s+p;},0)/minPrices.length) : 0;
+  // "Precio mín. promedio USD" se sacó en la 2.0 (30/11/2026): promediaba
+  // artículos en kg, litros y unidades, y el número no decía nada.
 
   // Fecha más reciente
   var fechas=RAW.map(function(r){return String(r[PK.fecha]||'');}).filter(Boolean).sort().reverse();
@@ -852,7 +819,6 @@ function updateKPIs(){
   setText('k-arts',  artCount);
   setText('k-provs', provCount);
   setText('k-comp',  compCount);
-  setText('k-avg',   avgMin>0 ? 'U$S '+avgMin.toFixed(2) : '—');
   setText('k-upd',   lastDate);
 }
 
@@ -1198,22 +1164,12 @@ function catSort(k){
   CAT_SORT.d=CAT_SORT.k===k&&CAT_SORT.d==='asc'?'desc':'asc';
   CAT_SORT.k=k; catSortApply(); renderCatTable(); updateSortIndicators();
 }
-function updateSortIndicators(){
-  // Actualiza el indicador visual (▲▼) en los th de la tabla de catálogo
-  var ths=document.querySelectorAll('#cat-table thead th');
-  var keyMap=['articulo','codigo','proveedor','precioUSD','precioPSO','','','','pago','fecha'];
-  ths.forEach(function(th,i){
-    var base=th.getAttribute('data-base-text');
-    if(!base){ base=th.textContent.replace(/[▲▼]/g,'').trim(); th.setAttribute('data-base-text',base); }
-    if(keyMap[i]&&keyMap[i]===CAT_SORT.k){
-      th.textContent=base+' '+(CAT_SORT.d==='asc'?'▲':'▼');
-      th.style.color='var(--orange)';
-    } else {
-      th.textContent=base;
-      th.style.color='';
-    }
-  });
-}
+// La flecha y el aria-sort (SubatirApp.marcarOrden). La versión anterior
+// los ubicaba por posición y salteaba "Categoría": marcaba la columna de al
+// lado de la que ordenaba.
+function updateSortIndicators(){ SubatirApp.marcarOrden(CAT_SORT.k, CAT_SORT.d); }
+// Enter / espacio sobre un encabezado (subatir-app.js llama a sortBy)
+function sortBy(k){ catSort(k); }
 
 function catSortApply(){
   var k=CAT_SORT.k, d=CAT_SORT.d==='asc'?1:-1;
@@ -1248,10 +1204,10 @@ function renderCatTable(){
     var pso=pn(r[PK.precioPSO]);
     var isMin=usd>0&&artMins[art]===usd;
     return '<tr onclick="selectArt(\''+esc(art)+'\')">'
-      +'<td style="max-width:220px;overflow:hidden;text-overflow:ellipsis" title="'+esc(art)+'">'+esc(art)+(GROUPS[art]&&GROUPS[art].length>1?'<span style="font-size:9px;color:var(--orange);margin-left:5px">×'+GROUPS[art].length+'</span>':'')+'</td>'
+      +'<td>'+esc(art)+(GROUPS[art]&&GROUPS[art].length>1?'<span style="font-size:9px;color:var(--orange);margin-left:5px">×'+GROUPS[art].length+'</span>':'')+'</td>'
       +'<td>'+catChip(catOf(art))+'</td>'
       +'<td class="muted" style="font-family:var(--mono);font-size:10px">'+esc(String(r[PK.codigo]||'—'))+'</td>'
-      +'<td style="max-width:140px;overflow:hidden;text-overflow:ellipsis">'+esc(String(r[PK.proveedor]||'—'))+'</td>'
+      +'<td>'+esc(String(r[PK.proveedor]||'—'))+'</td>'
       +'<td class="num" style="color:'+(isMin?'var(--green)':'var(--text)')+(isMin?';font-weight:700':'')+'">'+( usd>0?'U$S '+fmtPrec(usd):'—')+'</td>'
       +'<td class="num muted">'+( pso>0?'$'+fmtPrec(pso):'—')+'</td>'
       +'<td>'+ratingPill(r[PK.calidad])+'</td>'
@@ -1261,57 +1217,10 @@ function renderCatTable(){
       +'<td class="muted" style="font-family:var(--mono);font-size:10px">'+fmtDate(String(r[PK.fecha]||''))
         +(r.__localId?' <span style="color:var(--orange)" title="Sin sincronizar">●</span>':'')+'</td>'
       +'<td style="text-align:center" onclick="event.stopPropagation()">'
-        +'<button class="row-edit" title="Editar / eliminar" onclick="openEdit(\''+esc(String(r.__row||r.__localId||''))+'\')">✎</button></td>'
+        +'<button class="row-edit btn-quieto" title="Editar o eliminar este precio" onclick="openEdit(\''+esc(String(r.__row||r.__localId||''))+'\')">Editar</button></td>'
       +'</tr>';
   }).join('');
   document.getElementById('cat-tbody').innerHTML=html;
-}
-
-// ─── Ranking proveedores ──────────────────────────────────────
-function renderProvRanking(){
-  var map={};
-  RAW.forEach(function(r){
-    var p=String(r[PK.proveedor]||'').trim();
-    if(!p) return;
-    if(!map[p]) map[p]={name:p,arts:new Set(),atScore:0,calScore:0,demScore:0,cnt:0,usdPrices:[]};
-    map[p].arts.add(String(r[PK.articulo]||''));
-    map[p].atScore  +=ratingVal(r[PK.atencion]);
-    map[p].calScore +=ratingVal(r[PK.calidad]);
-    map[p].demScore +=ratingVal(r[PK.demora]);
-    map[p].cnt++;
-    var usd=pn(r[PK.precioUSD]);
-    if(usd>0) map[p].usdPrices.push(usd);
-  });
-  var ranked=Object.values(map).map(function(m){
-    var cnt=m.cnt||1;
-    var qScore=Math.round((m.atScore+m.calScore*1.5+m.demScore)/(cnt*3.5/3)*100/3);
-    return Object.assign(m,{artCount:m.arts.size,qScore:qScore});
-  }).sort(function(a,b){return b.artCount-a.artCount||b.qScore-a.qScore;});
-
-  setText('prov-cnt', ranked.length+' proveedores');
-  var html=ranked.slice(0,12).map(function(m,i){
-    var at =Math.round(m.atScore /(m.cnt||1)*100/3);
-    var cal=Math.round(m.calScore/(m.cnt||1)*100/3);
-    var dem=Math.round(m.demScore/(m.cnt||1)*100/3);
-    var sc=Math.min(100,m.qScore);
-    var dotCol=function(v){return v>65?'var(--green)':v>40?'var(--amber)':'var(--red)';};
-    return '<div class="prov-rank-item" onclick="filterByProv(\''+esc(m.name)+'\')">'
-      +'<div class="pri-top">'
-      +'<span class="pri-rank">'+(i+1)+'</span>'
-      +'<span class="pri-name">'+esc(m.name)+'</span>'
-      +'<span class="pri-arts">'+m.artCount+' art.</span>'
-      +'</div>'
-      +'<div style="display:flex;align-items:center;justify-content:space-between">'
-      +'<div class="pri-stars">'
-      +'<div style="display:flex;align-items:center;gap:3px;font-size:10px;color:var(--muted-l)">Atenc.<div class="star-dot" style="background:'+dotCol(at)+'"></div></div>'
-      +'<div style="display:flex;align-items:center;gap:3px;font-size:10px;color:var(--muted-l)">Cal.<div class="star-dot" style="background:'+dotCol(cal)+'"></div></div>'
-      +'<div style="display:flex;align-items:center;gap:3px;font-size:10px;color:var(--muted-l)">Dem.<div class="star-dot" style="background:'+dotCol(dem)+'"></div></div>'
-      +'</div>'
-      +'<span style="font-family:var(--mono);font-size:11px;font-weight:700;color:'+(sc>=65?'var(--green)':sc>=45?'var(--amber)':'var(--red)')+'">Score: '+sc+'</span>'
-      +'</div>'
-      +'</div>';
-  }).join('');
-  document.getElementById('prov-rank-list').innerHTML=html||'<div class="empty-td">Sin datos.</div>';
 }
 
 // ─── Más competidos ───────────────────────────────────────────
@@ -1320,7 +1229,7 @@ function renderCompList(){
     .sort(function(a,b){return GROUPS[b].length-GROUPS[a].length;})
     .slice(0,12);
   setText('comp-cnt-badge', withComp.length+' artículos');
-  var html=withComp.map(function(a){
+  var html=withComp.map(function(a){   // nombre completo (antes cortaba en 32 letras)
     var rows=GROUPS[a];
     var validUSD=rows.map(function(r){return pn(r[PK.precioUSD]);}).filter(function(p){return p>0;});
     var minUSD=validUSD.length?Math.min.apply(null,validUSD):0;
@@ -1330,7 +1239,7 @@ function renderCompList(){
       +'border:1px solid var(--border);cursor:pointer;transition:border-color .15s" '
       +'onclick="selectArt(\''+esc(a)+'\')" onmouseover="this.style.borderColor=\'rgba(249,115,22,.4)\'" onmouseout="this.style.borderColor=\'var(--border)\'">'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">'
-      +'<span style="font-size:11px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(a.slice(0,32))+'</span>'
+      +'<span style="font-size:11px;font-weight:700;flex:1;overflow-wrap:anywhere">'+esc(a)+'</span>'
       +'<span style="font-family:var(--mono);font-size:10px;color:var(--orange);white-space:nowrap">×'+rows.length+'</span>'
       +'</div>'
       +(spread>0?'<div style="font-size:10px;color:var(--muted-l);margin-top:2px;font-family:var(--mono)">Brecha: <span style="color:'+(spread>30?'var(--green)':'var(--muted-l)')+'">'+spread+'%</span> entre mejor y peor precio</div>':'')
@@ -1346,11 +1255,6 @@ function populateFilters(){
     PROVLIST.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+'</option>';}).join('');
 }
 
-function filterByProv(prov){
-  document.getElementById('f-prov').value=prov;
-  filterCatalog();
-  document.getElementById('cat-tbody').scrollIntoView({behavior:'smooth',block:'start'});
-}
 
 // ═══ EDICIÓN LOCAL + SYNC AL EXCEL ════════════════════════════
 function savePLocal(){ localStorage.setItem('subatir_precios_local', JSON.stringify(PLOCAL)); }
@@ -1684,7 +1588,7 @@ function saveEdit(){
       : SubatirApp.write({action:'updateRow', sheetKey:'precios', row:ref, fields:JSON.stringify(clean)});
 
     op.then(function(d){
-      if(d && d.error){ bloquear(false); toast('Error: '+d.error,'err'); return; }
+      if(d && d.error){ bloquear(false); toast(errTxt(d.error),'err'); return; }
       var finish=function(){ bloquear(false); closeEdit(); toast(isNew ? 'Precio agregado ✓' : 'Cambios guardados ✓','ok'); load(); };
       // La categoría vive en la ficha de inventario. Vaciarla es
       // setCategoria con '' — deja ext_id en null.
@@ -1695,7 +1599,7 @@ function saveEdit(){
         });
       } else finish();
     });
-  }).catch(function(e){ bloquear(false); toast('Error: '+((e&&e.message)||e),'err'); });
+  }).catch(function(e){ bloquear(false); toast(errTxt(e),'err'); });
 }
 
 function deleteCurrent(){
@@ -1707,11 +1611,11 @@ function deleteCurrent(){
   bloquear(true);
   SubatirApp.write({action:'deleteRow', sheetKey:'precios', row:ref}).then(function(d){
     bloquear(false);
-    if(d && d.error){ toast('Error: '+d.error,'err'); return; }
+    if(d && d.error){ toast(errTxt(d.error),'err'); return; }
     closeEdit();
     toast('Precio eliminado ✓','ok');
     load();
-  }).catch(function(e){ bloquear(false); toast('Error: '+((e&&e.message)||e),'err'); });
+  }).catch(function(e){ bloquear(false); toast(errTxt(e),'err'); });
 }
 
 function buildPending(){
@@ -1735,7 +1639,7 @@ function updateSyncUI(){}
 function syncPending(){
   var pending=buildPending();
   if(!pending.length){ toast('No hay cambios pendientes.','info'); return; }
-  if(!URL_AS){ toast('Sin URL de Apps Script configurada.','err'); return; }
+  if(!URL_AS){ toast('No se pudo conectar con la base de datos.','err'); return; }
   toast('Sincronizando '+pending.length+' cambio(s)…','info');
   var i=0, errors=0;
   function next(){
@@ -1792,6 +1696,7 @@ function ratingVal(v){
   var s=String(v||'').toUpperCase().trim();
   return s==='BUENA'?3:s==='REGULAR'?2:s==='MALA'?1:2;
 }
+function errTxt(m){ return SubatirApp.errTxt(m); }
 function ratingPill(v){
   var s=String(v||'').toUpperCase().trim();
   if(s==='BUENA')   return '<span class="rp rp-b">✓ Buena</span>';

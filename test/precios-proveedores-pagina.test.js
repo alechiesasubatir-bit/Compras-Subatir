@@ -132,3 +132,39 @@ describe('precios.html', () => {
     assert.strictEqual(p.run('hoyLocal()'), d.getFullYear() + '-' + q(d.getMonth() + 1) + '-' + q(d.getDate()));
   });
 });
+
+// Versión 2.0 (30/11/2026): revisión de diseño de Precios
+describe('precios.html: 2.0', () => {
+  function cat() {
+    const p = abrir('precios.html');
+    p.w.__R = [
+      { __row: 1, FECHA: '2026-05-01', ARTICULO: 'Acido Sulfonico 99 % TYPOL Labrex 2000 tambor largo', PROVEEDOR: 'Quimica Oriental S.A.', 'PRECIO S/IVA U$S': 2.5, CALIDAD: 'BUENA' },
+      { __row: 2, FECHA: '2026-08-04', ARTICULO: 'Acido Sulfonico 99 % TYPOL Labrex 2000 tambor largo', PROVEEDOR: 'Nortesur S.A.', 'PRECIO S/IVA U$S': 4.02, CALIDAD: 'REGULAR' }
+    ];
+    p.run('RAW_SERVER=__R; RAW=__R; detectKeys(); buildGroups(); renderAll();');
+    return p;
+  }
+
+  test('sin el promedio de precios mínimos ni el ranking', () => {
+    const p = cat();
+    assert.ok(!('k-avg' in p.d.els), 'nadie escribe el promedio');
+    assert.ok(!('prov-rank-list' in p.d.els), 'ni el ranking');
+    assert.match(p.d.el('comp-list').innerHTML, /Brecha:/);
+  });
+
+  test('nombres completos, "Editar" con texto y "Buena" sin pintar', () => {
+    const p = cat();
+    const html = p.d.el('cat-tbody').innerHTML;
+    assert.doesNotMatch(html, /text-overflow:ellipsis/);
+    assert.match(html, /btn-quieto[^>]*>Editar</);
+    assert.match(html, /rp rp-b">✓ Buena/);
+    assert.match(html, /rp rp-r">~ Regular/);
+    assert.match(p.d.el('comp-list').innerHTML, /tambor largo/, 'Más competidos tampoco corta');
+  });
+
+  test('Enter sobre un encabezado ordena (sortBy llama a catSort)', () => {
+    const p = cat();
+    p.run("sortBy('proveedor')");
+    assert.strictEqual(p.run('CAT_SORT.k'), 'proveedor');
+  });
+});

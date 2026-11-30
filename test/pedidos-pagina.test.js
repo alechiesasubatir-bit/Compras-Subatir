@@ -185,7 +185,7 @@ describe('pedidos.html: 2.0', () => {
     p.d.el('f-estado').value = 'pendiente';
     p.run('applyFilters()');
     assert.strictEqual(p.run('FILTERED.length'), 1);
-    assert.strictEqual(p.d.el('todas-count').textContent, 2);
+    assert.strictEqual(p.d.el('todas-count').textContent, '(2)');
     assert.strictEqual(p.d.el('btn-ver-todas').style.display, 'inline-flex');
     p.run('verTodas()');
     assert.strictEqual(p.run('FILTERED.length'), 2);

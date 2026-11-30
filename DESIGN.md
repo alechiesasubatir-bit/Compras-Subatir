@@ -317,7 +317,13 @@ Fuera del formato estándar; inventario de la unificación.
 
 **Etapa 3 (30/11/2026), Pedidos y Recepción:** piezas compartidas en `sistema.css` (`button.btn-recibir`, `button.btn-quieto`, grupos de OC `tr.oc-ini/.oc-cont/.oc-sigue`, foco de `th[data-sort]`, `.ti-alerta` de la cinta HOY) y en `subatir-app.js` (`SubatirApp.errTxt`, `claseGrupo`, `marcarOrden`, `enlazarRotulos`, y ordenar con Enter/espacio sobre `th[data-sort]`). Indicadores con el mismo criterio en los dos: "Líneas de OC" (no órdenes) y "Por recibir" = pendientes + parciales.
 
-**Pendiente (etapas 3 y 4, por módulo):**
-- **Botones:** Pedidos usa vidrio con borde; Stock, Reposición, Informes y Calidad usan botones sin borde con degradé y letra de 11 px. Se unifican en el estilo de Pedidos al revisar cada módulo.
-- **Componentes repetidos** (botón, insignia, KPI, tabla, modal, aviso) siguen copiados en cada página con pequeñas diferencias; se pasan a `sistema.css` módulo por módulo, al revisarlo, para poder comparar en pantalla.
-- Tintes fijos `rgba(14,107,138,…)` (petróleo viejo) en insignias y encabezados: casi iguales al petróleo actual; se limpian con cada módulo.
+**Etapa 3 completa (30/11/2026):** revisados y ajustados los 15 módulos de Compras y la app de Depósitos. Patrones que quedaron como regla:
+- **Cinta "HOY"** sólo con datos accionables (atrasadas, faltantes, lo que hay que pedir o armar); nunca eslóganes.
+- **Un solo botón de color por barra**; en cada renglón sólo la acción que corresponde lleva color (`button.btn-recibir`), el resto `button.btn-quieto` con texto (no íconos sueltos).
+- **Nada se corta con "…"**: los nombres pasan de renglón.
+- **Indicadores que mienten se van** (promedios de unidades distintas, "Score" que da 100 a todos) y los que piden acción filtran con un clic (`SubatirApp.filtroUrl` para llegar filtrado desde el Dashboard).
+- **Una cuenta, un lugar**: coberturas, "por recibir", semanas de stock comparten función.
+- **Exportar** agrupado en `details.menu-acc` cuando hay 3 o más formatos.
+- **Celular (Depósitos)**: el encabezado no puede desbordar 390px; el botón de tema va sólo con ícono.
+
+**Quedó a propósito como estaba:** el círculo "19 de 36" y las etiquetas sobre los títulos de Cloro, la pestaña Ranking de Proveedores, las etiquetas "01 · …" de Depósitos y la cinta de Precios (decisión del usuario).

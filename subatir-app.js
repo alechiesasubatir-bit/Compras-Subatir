@@ -2552,6 +2552,17 @@
     });
   }
 
+  //  Menús "Exportar ▾" (details.menu-acc): se cierran al elegir una
+  //  opción o al tocar afuera
+  if (document.addEventListener) document.addEventListener('click', function (e) {
+    var abiertos = document.querySelectorAll ? document.querySelectorAll('details.menu-acc[open]') : [];
+    for (var i = 0; i < abiertos.length; i++) {
+      var d = abiertos[i];
+      var dentro = d.contains(e.target);
+      if (!dentro || (e.target.closest && e.target.closest('.menu-pop button'))) d.removeAttribute('open');
+    }
+  });
+
   //  Encabezados ordenables con teclado: Enter o espacio sobre un
   //  th[data-sort] llama al sortBy() de la página
   if (document.addEventListener) document.addEventListener('keydown', function (e) {

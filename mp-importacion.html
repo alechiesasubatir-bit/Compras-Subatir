@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Importaciones · MERO AR — Subatir / Prolimpio</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1511"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1518"/>
 <style>
 /* Tokens: sistema.css */
 *{margin:0;padding:0;box-sizing:border-box}
@@ -159,7 +159,7 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .grp td{background:rgba(27,200,255,.07);font-family:var(--display);font-weight:800;font-size:10px;
   letter-spacing:1.1px;text-transform:uppercase;color:var(--teal-l);text-align:left;padding:8px 10px}
 .tot td{background:rgba(255,255,255,.05);font-weight:700;border-top:1px solid var(--border-b)}
-.art{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.art{max-width:290px;overflow-wrap:anywhere;line-height:1.25;font-weight:600}   /* 2.0: sin "…" */
 .cod{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
 .calc{color:var(--muted-l)}
 .dato{width:82px;background:rgba(245,197,66,.08);border:1px solid rgba(245,197,66,.28);border-radius:7px;
@@ -169,6 +169,10 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .dato:disabled{background:none;border-color:transparent;color:var(--text);cursor:default;opacity:1}
 .dato.stk{background:rgba(27,200,255,.08);border-color:rgba(27,200,255,.28);color:var(--teal-l)}
 .dato.conf{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.28);color:#4ade80}
+/* 2.0: en una corrida cerrada los campos bloqueados se leen como texto. Las
+   cajas de color (stock, tránsito, remanente, confirmada) le ganaban a
+   .dato:disabled y parecían para escribir. */
+.dato.stk:disabled,.dato.tra:disabled,.dato.rem:disabled,.dato.conf:disabled{background:none;border-color:transparent}
 .ped{font-weight:700;font-size:13px;white-space:nowrap}
 .est{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;white-space:nowrap;
   font-family:var(--display);font-size:9.5px;font-weight:800;letter-spacing:.4px}
@@ -401,15 +405,15 @@ select option{background:#0c1119;color:#e2e8f0}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1511"/>
-<link rel="stylesheet" href="importaciones.css?v=2026-11-30.1511"/>
-<script src="supabase-config.js?v=2026-11-30.1511"></script>
-<script src="tema.js?v=2026-11-30.1511"></script>
-<script src="subatir-app.js?v=2026-11-30.1511"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1518"/>
+<link rel="stylesheet" href="importaciones.css?v=2026-11-30.1518"/>
+<script src="supabase-config.js?v=2026-11-30.1518"></script>
+<script src="tema.js?v=2026-11-30.1518"></script>
+<script src="subatir-app.js?v=2026-11-30.1518"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1511';
+window.APP_VER='2026-11-30.1518';
 </script>
 </head>
 <body>
@@ -421,7 +425,7 @@ window.APP_VER='2026-11-30.1511';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en todas las páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1511"></script>
+  <script src="nav.js?v=2026-11-30.1518"></script>
   <div class="hdr-r">
   </div>
 </header>
@@ -430,7 +434,7 @@ window.APP_VER='2026-11-30.1511';
 
   <!-- Submódulos de Importaciones: los arma importaciones-tabs.js -->
   <div class="imp-tabs" id="imp-tabs" data-on="mero"></div>
-  <script src="importaciones-tabs.js?v=2026-11-30.1511"></script>
+  <script src="importaciones-tabs.js?v=2026-11-30.1518"></script>
 
   <!-- ══ Contexto: proveedor y corrida ══════════════════════ -->
   <div class="card ctx">
@@ -453,9 +457,14 @@ window.APP_VER='2026-11-30.1511';
       <button class="btn btn-sm" id="btn-oc" onclick="generarOC()">📄 Generar OC</button>
       <button class="btn btn-sm" id="btn-pf" onclick="abrirProforma()" style="display:none">💲 Proforma</button>
       <button class="btn btn-sm btn-teal" onclick="openPegar()" title="Subir el Excel del sistema o pegar una columna de números">📋 Cargar datos</button>
-      <button class="btn btn-sm" id="btn-pdf" onclick="exportPDF()" title="Reporte para imprimir: logo, corrida, KPIs y la tabla, en A4 apaisado">🖨 PDF</button>
-      <button class="btn btn-sm" onclick="exportXLSX()" title="La misma tabla en Excel, con números que se pueden sumar y filtrar">⬇ Excel</button>
-      <button class="btn btn-sm" onclick="exportCSV()">⬇ CSV</button>
+      <details class="menu-acc">
+        <summary class="btn btn-sm" title="PDF, Excel o CSV">⬇ Exportar ▾</summary>
+        <div class="menu-pop">
+          <button class="btn btn-sm" id="btn-pdf" onclick="exportPDF()" title="Reporte para imprimir: logo, corrida, KPIs y la tabla, en A4 apaisado">🖨 PDF</button>
+          <button class="btn btn-sm" onclick="exportXLSX()" title="La misma tabla en Excel, con números que se pueden sumar y filtrar">⬇ Excel</button>
+          <button class="btn btn-sm" onclick="exportCSV()">⬇ CSV</button>
+        </div>
+      </details>
       <button class="btn btn-sm btn-pri" onclick="openNuevaCorrida()">➕ Nueva corrida</button>
     </div>
   </div>
@@ -471,7 +480,7 @@ window.APP_VER='2026-11-30.1511';
     <div class="sec-h">
       <div class="sec-t">
         <div class="sec-ico">⚙</div>
-        <div><div class="sec-eyebrow">01 · Reglas</div><h2>Parámetros del cálculo</h2></div>
+        <div><h2>Parámetros del cálculo</h2></div>
       </div>
       <div class="sec-tools">
         <span class="chip" id="par-estado">guardados</span>
@@ -487,7 +496,7 @@ window.APP_VER='2026-11-30.1511';
     <div class="sec-h">
       <div class="sec-t">
         <div class="sec-ico">▦</div>
-        <div><div class="sec-eyebrow">02 · Detalle</div><h2>Cálculo artículo por artículo</h2></div>
+        <div><h2>Cálculo artículo por artículo</h2></div>
       </div>
       <div class="sec-tools">
         <input class="inp" id="f-buscar" type="search" placeholder="Buscar artículo o código…"
@@ -543,7 +552,7 @@ window.APP_VER='2026-11-30.1511';
       <div class="sec-h">
         <div class="sec-t">
           <div class="sec-ico">◑</div>
-          <div><div class="sec-eyebrow">03 · Panorama</div><h2>Cómo se reparte</h2></div>
+          <div><h2>Cómo se reparte</h2></div>
         </div>
       </div>
       <div id="donut"></div>
@@ -552,7 +561,7 @@ window.APP_VER='2026-11-30.1511';
       <div class="sec-h">
         <div class="sec-t">
           <div class="sec-ico or">▤</div>
-          <div><div class="sec-eyebrow">04 · Dónde está la plata</div><h2>Lo que más hay que pedir</h2></div>
+          <div><h2>Lo que más hay que pedir</h2></div>
         </div>
         <div class="sec-tools">
           <select class="inp" id="f-bar" onchange="pintarBarras()" aria-label="Qué mostrar en el gráfico"
@@ -832,10 +841,10 @@ window.APP_VER='2026-11-30.1511';
      pantalla, porque sólo hace falta al apretar el botón. -->
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="mp-oc-pdf.js?v=2026-11-30.1511"></script>
-<script src="mp-costeo.js?v=2026-11-30.1511"></script>
-<script src="xlsx-lite.js?v=2026-11-30.1511"></script>
-<script src="importaciones-export.js?v=2026-11-30.1511"></script>
+<script src="mp-oc-pdf.js?v=2026-11-30.1518"></script>
+<script src="mp-costeo.js?v=2026-11-30.1518"></script>
+<script src="xlsx-lite.js?v=2026-11-30.1518"></script>
+<script src="importaciones-export.js?v=2026-11-30.1518"></script>
 
 <script>
 // ══════════════════════════════════════════════════════════════

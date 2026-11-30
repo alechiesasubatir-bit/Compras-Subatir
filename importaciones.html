@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Importaciones — Subatir / Prolimpio</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1511"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1518"/>
 <style>
 /* Mismos tokens que mp-importacion.html: las dos páginas son un módulo */
 /* Tokens: sistema.css */
@@ -136,7 +136,7 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .tot td{background:rgba(255,255,255,.05);font-weight:700;border-top:1px solid var(--border-b)}
 tr.grp td{background:rgba(249,115,22,.08);color:var(--orange-l,#fb923c);font-weight:800;font-size:11px;
   letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-top:1px solid var(--border-b)}
-.art{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.art{max-width:220px;overflow-wrap:anywhere;line-height:1.25;font-weight:600}   /* 2.0: sin "…" */
 .cod{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
 .calc{color:var(--muted-l)}
 .sub{display:block;font-family:var(--display);font-size:9px;font-weight:800;letter-spacing:.3px;
@@ -154,6 +154,10 @@ tr.grp td{background:rgba(249,115,22,.08);color:var(--orange-l,#fb923c);font-wei
 .dato.rem{background:rgba(251,146,60,.08);border-color:rgba(251,146,60,.3);color:#fdba74}
 body:not(.con-rem) .rem{display:none}
 .dato.conf{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.28);color:#4ade80}
+/* 2.0: en una corrida cerrada los campos bloqueados se leen como texto. Las
+   cajas de color (stock, tránsito, remanente, confirmada) le ganaban a
+   .dato:disabled y parecían para escribir. */
+.dato.stk:disabled,.dato.tra:disabled,.dato.rem:disabled,.dato.conf:disabled{background:none;border-color:transparent}
 .ped{font-weight:700;font-size:13px}
 .est{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;white-space:nowrap;
   font-family:var(--display);font-size:9.5px;font-weight:800;letter-spacing:.4px}
@@ -263,15 +267,15 @@ details.xl-ign div{max-height:140px;overflow:auto;margin-top:6px;line-height:1.6
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1511"/>
-<link rel="stylesheet" href="importaciones.css?v=2026-11-30.1511"/>
-<script src="supabase-config.js?v=2026-11-30.1511"></script>
-<script src="tema.js?v=2026-11-30.1511"></script>
-<script src="subatir-app.js?v=2026-11-30.1511"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1518"/>
+<link rel="stylesheet" href="importaciones.css?v=2026-11-30.1518"/>
+<script src="supabase-config.js?v=2026-11-30.1518"></script>
+<script src="tema.js?v=2026-11-30.1518"></script>
+<script src="subatir-app.js?v=2026-11-30.1518"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1511';
+window.APP_VER='2026-11-30.1518';
 </script>
 </head>
 <body>
@@ -282,7 +286,7 @@ window.APP_VER='2026-11-30.1511';
     <div><h1>Subatir</h1><p id="hdr-sub">Importaciones</p></div>
   </a>
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1511"></script>
+  <script src="nav.js?v=2026-11-30.1518"></script>
   <div class="hdr-r">
   </div>
 </header>
@@ -297,7 +301,7 @@ window.APP_VER='2026-11-30.1511';
     window.LINEA = (new URLSearchParams(location.search).get('linea') || 'Subatir');
     document.getElementById('imp-tabs').setAttribute('data-on', window.LINEA);
   </script>
-  <script src="importaciones-tabs.js?v=2026-11-30.1511"></script>
+  <script src="importaciones-tabs.js?v=2026-11-30.1518"></script>
 
   <!-- ══ Contexto: corrida ══════════════════════════════════ -->
   <div class="card ctx">
@@ -314,10 +318,15 @@ window.APP_VER='2026-11-30.1511';
       <button class="btn btn-sm" id="btn-cerrar" onclick="toggleCerrada()"></button>
       <button class="btn btn-sm btn-teal" id="btn-xl" onclick="openExcel()" title="Subir los dos listados del sistema: últimos 3 meses y último año">📄 Cargar consumo</button>
       <button class="btn btn-sm" id="btn-stk" onclick="traerStock()" title="Reemplazar el stock de la corrida por el que hoy tiene Depósitos">↻ Stock de Depósitos</button>
-      <button class="btn btn-sm" id="btn-pdf" onclick="exportPDF()" title="Reporte para imprimir: logo, corrida, KPIs y la tabla, en A4 apaisado">🖨 PDF</button>
-      <button class="btn btn-sm" onclick="exportXLSX()" title="La misma tabla en Excel, con números que se pueden sumar y filtrar">⬇ Excel</button>
-      <button class="btn btn-sm" onclick="exportCSV()">⬇ CSV</button>
-      <button class="btn btn-sm" onclick="exportJSON()" title="Backup de la corrida con sus parámetros">⬇ JSON</button>
+      <details class="menu-acc">
+        <summary class="btn btn-sm" title="PDF, Excel, CSV o JSON">⬇ Exportar ▾</summary>
+        <div class="menu-pop">
+          <button class="btn btn-sm" id="btn-pdf" onclick="exportPDF()" title="Reporte para imprimir: logo, corrida, KPIs y la tabla, en A4 apaisado">🖨 PDF</button>
+          <button class="btn btn-sm" onclick="exportXLSX()" title="La misma tabla en Excel, con números que se pueden sumar y filtrar">⬇ Excel</button>
+          <button class="btn btn-sm" onclick="exportCSV()">⬇ CSV</button>
+          <button class="btn btn-sm" onclick="exportJSON()" title="Backup de la corrida con sus parámetros">⬇ JSON</button>
+        </div>
+      </details>
       <button class="btn btn-sm btn-pri" onclick="openNuevaCorrida()">➕ Nueva corrida</button>
     </div>
   </div>
@@ -332,7 +341,7 @@ window.APP_VER='2026-11-30.1511';
     <div class="sec-h">
       <div class="sec-t">
         <div class="sec-ico">⚙</div>
-        <div><div class="sec-eyebrow">01 · Reglas</div><h2>Parámetros de la previsión</h2></div>
+        <div><h2>Parámetros de la previsión</h2></div>
       </div>
       <div class="sec-tools">
         <span class="chip" id="par-estado">guardados</span>
@@ -348,7 +357,7 @@ window.APP_VER='2026-11-30.1511';
     <div class="sec-h">
       <div class="sec-t">
         <div class="sec-ico">▦</div>
-        <div><div class="sec-eyebrow">02 · Detalle</div><h2>Previsión artículo por artículo</h2></div>
+        <div><h2>Previsión artículo por artículo</h2></div>
       </div>
       <div class="sec-tools">
         <input class="inp" id="f-buscar" type="search" placeholder="Buscar artículo o código…"
@@ -465,9 +474,9 @@ window.APP_VER='2026-11-30.1511';
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-<script src="importaciones-calc.js?v=2026-11-30.1511"></script>
-<script src="xlsx-lite.js?v=2026-11-30.1511"></script>
-<script src="importaciones-export.js?v=2026-11-30.1511"></script>
+<script src="importaciones-calc.js?v=2026-11-30.1518"></script>
+<script src="xlsx-lite.js?v=2026-11-30.1518"></script>
+<script src="importaciones-export.js?v=2026-11-30.1518"></script>
 <script>
 // ══════════════════════════════════════════════════════════════
 //  IMPORTACIONES · artículos de Depósitos (Subatir Consumo, y
@@ -534,7 +543,7 @@ document.addEventListener('keydown', function(e){
 });
 function fechaUTC(iso){ return iso ? new Date(iso+'T00:00:00Z') : null; }
 function fmtFecha(d){ if(!d) return '—';
-  return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+String(d.getUTCFullYear()).slice(2); }
+  return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+String(d.getUTCFullYear()); }
 function hoyISO(){ var h=new Date(), p=function(n){ return (n<10?'0':'')+n; }; return h.getFullYear()+'-'+p(h.getMonth()+1)+'-'+p(h.getDate()); }
 function hoyUTC(){ var h=new Date(); return new Date(Date.UTC(h.getFullYear(),h.getMonth(),h.getDate())); }
 
@@ -733,7 +742,7 @@ function toggleCerrada(){
     if(nueva){ var p={}; DEF_PAR.forEach(function(d){ p[d.k]=num(PAR[d.k]); }); upd.parametros=p; }
     return SB.from('imp_prev_corridas').update(upd).eq('id',c.id).select();
   }).then(function(r){
-    if(r.error){ toast('No se pudo: '+r.error.message,'err'); return; }
+    if(r.error){ toast(SubatirApp.errTxt(r.error),'err'); return; }
     if(!r.data || !r.data.length){ toast('No se guardó: tu usuario no tiene permiso de escritura en Importaciones','err'); return; }
     Object.assign(c, r.data[0]);
     toast(nueva?'Corrida cerrada: queda de sólo lectura':'Corrida reabierta','ok');
@@ -784,7 +793,7 @@ function guardarParametros(){
   var p={}; DEF_PAR.forEach(function(d){ p[d.k]=num(PAR[d.k]); }); p.updated_at=new Date().toISOString();
   SB.from('imp_prev_parametros').update(p).eq('linea',window.LINEA).select().then(function(r){
     b.disabled=false;
-    if(r.error){ toast('No se pudieron guardar: '+r.error.message,'err'); return; }
+    if(r.error){ toast('No se pudieron guardar. '+SubatirApp.errTxt(r.error),'err'); return; }
     if(!r.data || !r.data.length){ toast('No se guardó: tu usuario no tiene permiso de escritura en Importaciones','err'); return; }
     var e=document.getElementById('par-estado'); e.textContent='guardados'; e.className='chip';
     toast('Parámetros guardados','ok');
@@ -1015,7 +1024,7 @@ function crearCorrida(){
     return SB.from('imp_prev_corridas').insert({linea:window.LINEA, nombre:nom, fecha:fec||undefined,
       nota:nota||null, created_by:(SubatirApp.getProfile()||{}).full_name||''}).select().single();
   }).then(function(r){
-    if(r.error){ b.disabled=false; toast('No se pudo crear: '+r.error.message,'err'); return; }
+    if(r.error){ b.disabled=false; toast('No se pudo crear la corrida. '+SubatirApp.errTxt(r.error),'err'); return; }
     var nueva=r.data;
     // Consumo copiado de la que se estaba viendo; stock, el de hoy; lo
     // que estaba en tránsito y la decisión arrancan de cero.
@@ -1029,7 +1038,7 @@ function crearCorrida(){
     });
     return SB.from('imp_prev_datos').insert(filasN).then(function(r2){
       b.disabled=false;
-      if(r2.error) toast('Corrida creada, pero no se pudieron copiar los datos: '+r2.error.message,'err');
+      if(r2.error) toast('Corrida creada, pero no se pudieron copiar los datos. '+SubatirApp.errTxt(r2.error),'err');
       else toast('Corrida «'+nom+'» creada con el stock de hoy','ok');
       cerrar('ovl-nueva');
       CUR_CORR=nueva.id;
@@ -1037,7 +1046,7 @@ function crearCorrida(){
     });
   }).catch(function(e){
     // Si fallaba guardar lo pendiente, el botón quedaba trabado sin aviso
-    b.disabled=false; toast('No se pudo crear la corrida: '+((e&&e.message)||e),'err');
+    b.disabled=false; toast('No se pudo crear la corrida. '+SubatirApp.errTxt(e),'err');
   });
 }
 

@@ -137,9 +137,8 @@ components:
 
 # Design System: Sistema Compras Subatir
 
-> Documento de la etapa 1 de la versión 2.0 (30/11/2026). Describe el estilo que la app **ya tiene** y fija
-> cuál de las variantes que conviven hoy es la oficial. La etapa 2 (`extract`) lleva estos valores a una hoja
-> compartida; hasta entonces cada módulo sigue con su propio `:root`. Ver "Estado actual" al final.
+> Sistema visual de la versión 2.0 (30/11/2026). Los tokens viven en `sistema.css`, que cargan todas las páginas de
+> las dos apps antes de su propio estilo; los nombres viejos de cada módulo apuntan ahí. Ver "Estado actual" al final.
 
 ## Overview
 
@@ -290,7 +289,7 @@ Cinta de 32 px bajo el encabezado con indicadores que se desplazan (pausa al pas
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usar los tokens de este archivo y, mientras no exista la hoja compartida, leer el `:root` del módulo que se toca antes de escribir CSS: los nombres cambian entre módulos.
+- **Do** usar los tokens de `sistema.css`. Un `:root` de página sólo define colores propios del módulo (la prueba de integridad lo controla).
 - **Do** pintar cada estado con la terna relleno 15 % / borde 30 % / texto claro.
 - **Do** poner toda cifra en IBM Plex Mono y alineada a la derecha.
 - **Do** probar cada cambio también en modo claro: `tema.js` convierte los colores sueltos, pero un degradé de texto con colores fijos necesita token.
@@ -304,14 +303,19 @@ Cinta de 32 px bajo el encabezado con indicadores que se desplazan (pausa al pas
 - **Don't** poner `position:sticky` a la vez en `thead` y en sus `th` (congela el modo claro en Chrome).
 - **Don't** usar el naranja como color decorativo o de título.
 
-## Estado actual (para la etapa 2)
+## Estado actual
 
-Fuera del formato estándar; queda como inventario de lo que hay que unificar.
+Fuera del formato estándar; inventario de la unificación.
 
-- **Familia clásica (oficial):** `#07090f / #0e8aaa / #1bc8ff`, texto `#e2e8f0`. Pedidos, Recepción, Pedidos Varios, Dashboard, Precios, Proveedores, Usuarios, Cloro, Importaciones, MP Importación, login y toda la app de Depósitos.
-- **Familia profunda (a migrar):** `#040810 / #0e6b8a / #12a0cc`, texto `#dde6f0`, apagado `#4e6175`, radio 13 px, sombra `0 12px 40px`. Stock, Reposición, Informes, Calidad (`calidad-ui.css`).
-- **Tres juegos de nombres** para los mismos tokens: cortos (`--tl --or --txt --mut --bdr --gl`: Dashboard, Proveedores, Usuarios, login), largos (`--teal-l --orange --text --muted --border --glass`: el resto) y de estado (`--danger --warn --ok` en Pedidos/Recepción/Varios/Depósitos frente a `--red --amber --green`).
-- **Texto apagado:** sólo Depósitos usa ya el valor legible (#75869d).
-- **Botones:** Pedidos usa vidrio con borde; Stock usa botones sin borde con degradé y letra de 11 px. Se unifican en el estilo de Pedidos.
-- **Foco visible:** sólo el menú y Depósitos tienen `:focus-visible`; faltan en los módulos de Compras.
-- **Encabezado:** el botón de tema con texto hace bajar las pestañas en Pedidos a 1536 px.
+**Hecho en la etapa 2 (30/11/2026):**
+- `sistema.css` con la paleta clásica y los tres juegos de nombres (`--tl/--teal-l`, `--txt/--text`, `--mut/--muted`, `--bdr/--border`, `--danger/--red`, …) apuntando al mismo valor. Los `:root` de las 20 páginas, `calidad-ui.css` y `movil.css` quedaron sólo con lo propio (Cloro `--agua`, Informes `--coral`, Depósitos `--orange-l` más claro, Calidad su `--ease`).
+- Stock, Previsión de Reposición, Informes y Calidad pasaron de la paleta profunda a la clásica.
+- Texto apagado `#75869d` en toda la app; los grises sueltos de Traslados e Importaciones pasaron a `var(--muted)`.
+- Capas de fondo con una sola numeración: `--bg` noche, `--bg2` elevada, `--bg3` panel.
+- Foco visible con teclado (`:focus-visible`, anillo `--focus`) en toda la app.
+- El botón de tema queda sólo con ícono cuando el renglón del logo no alcanza, antes de bajar las pestañas.
+
+**Pendiente (etapas 3 y 4, por módulo):**
+- **Botones:** Pedidos usa vidrio con borde; Stock, Reposición, Informes y Calidad usan botones sin borde con degradé y letra de 11 px. Se unifican en el estilo de Pedidos al revisar cada módulo.
+- **Componentes repetidos** (botón, insignia, KPI, tabla, modal, aviso) siguen copiados en cada página con pequeñas diferencias; se pasan a `sistema.css` módulo por módulo, al revisarlo, para poder comparar en pantalla.
+- Tintes fijos `rgba(14,107,138,…)` (petróleo viejo) en insignias y encabezados: casi iguales al petróleo actual; se limpian con cada módulo.

@@ -99,3 +99,39 @@ describe('Modulos JS sueltos', () => {
     test(f + ' parsea', () => { assert.doesNotThrow(() => new vm.Script(leer(f), { filename: f })); });
   }
 });
+
+// Versión 2.0: una sola paleta (sistema.css, ver DESIGN.md). Antes cada página
+// traía su :root con valores distintos para el mismo nombre y Stock/Informes
+// se veían más azules que Pedidos.
+describe('Sistema de diseno compartido', () => {
+  const sist = leer('sistema.css');
+  const globales = new Set([...sist.split(':root{')[1].split('}')[0].matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
+  // Colores propios que un módulo puede redefinir a sabiendas
+  const PERMITIDOS = { 'deposito/index.html': ['--orange-l'], 'deposito/movil.css': ['--orange-l'], 'calidad-ui.css': ['--ease'] };
+
+  test('sistema.css define los nombres de las tres familias', () => {
+    for (const n of ['--text', '--txt', '--muted', '--mut', '--border', '--bdr', '--teal-l', '--tl', '--danger', '--red'])
+      assert.ok(globales.has(n), n);
+  });
+
+  const hojas = paginas.concat(['calidad-ui.css', 'deposito/movil.css']);
+  for (const f of hojas) {
+    const src = leer(f);
+    if (f.endsWith('.html')) {
+      test(f + ': carga sistema.css antes de su propio estilo', () => {
+        const i = src.indexOf('sistema.css?v=');
+        assert.ok(i > 0, 'falta sistema.css');
+        const st = src.indexOf('<style'), ln = src.search(/<link rel="stylesheet" href="(?!https)[^"]*(calidad-ui|movil)\.css/);
+        if (st >= 0) assert.ok(i < st, 'sistema.css va antes del <style>');
+        if (ln >= 0) assert.ok(i < ln, 'sistema.css va antes de la hoja del módulo');
+      });
+    }
+    test(f + ': su :root no pisa tokens del sistema', () => {
+      const m = /:root\s*\{([^}]*)\}/.exec(src);
+      if (!m) return;
+      const pisados = [...m[1].replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--[\w-]+)\s*:/g)].map(x => x[1])
+        .filter(n => globales.has(n) && !(PERMITIDOS[f] || []).includes(n));
+      assert.deepStrictEqual(pisados, []);
+    });
+  }
+});

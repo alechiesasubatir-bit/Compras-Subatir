@@ -1,0 +1,73 @@
+/* ============================================================
+   SISTEMA — tokens compartidos de las dos apps (versión 2.0)
+
+   Fuente de verdad: DESIGN.md. Antes cada página traía su :root
+   con dos paletas distintas (la "clásica" y una "profunda" más
+   azul en Stock, Reposición, Informes y Calidad) y tres juegos de
+   nombres para el mismo color. Acá queda una sola paleta, la
+   clásica, y TODOS los nombres viejos apuntan a ella, así ningún
+   módulo tiene que renombrar sus reglas.
+
+   Se carga antes del <style> de cada página: lo que una página
+   todavía define en su :root le gana (sólo deben quedar ahí los
+   colores propios de ese módulo).
+
+   El modo claro (tema.js) pisa estos mismos nombres con
+   html[data-tema="claro"], que tiene más especificidad que :root.
+   ============================================================ */
+
+:root{
+  /* ── Fondos: noche, elevada (modales, selects) y panel ───── */
+  --bg:#07090f;  --bg0:#07090f;
+  --bg1:#0c1119; --bg2:#0c1119;
+  --bg3:#111926;
+
+  /* ── Petróleo y señal cian ─────────────────────────────── */
+  --teal:#0e8aaa;  --teal-d:#0a5f77;
+  --teal-l:#1bc8ff; --tl:#1bc8ff;
+  --teal-g:rgba(14,138,170,.18);
+
+  /* ── Baliza naranja ────────────────────────────────────── */
+  --orange:#f97316; --or:#f97316;
+  --orange-d:#c2580a;
+  --orange-l:#fb923c; --orl:#fb923c;
+  --gold:#f5c842;
+
+  /* ── Estados (tres nombres por estado, mismo valor) ────── */
+  --green:#22c55e; --grn:#22c55e; --ok:#22c55e;
+  --amber:#f59e0b; --amb:#f59e0b; --warn:#f59e0b;
+  --red:#ef4444;   --danger:#ef4444;
+  --purple:#a78bfa; --pur:#a78bfa;
+  --green-g:rgba(34,197,94,.12);  --green-b:rgba(34,197,94,.25);
+  --amber-g:rgba(245,158,11,.15); --amber-b:rgba(245,158,11,.3);
+  --red-g:rgba(239,68,68,.18);    --red-b:rgba(239,68,68,.35);
+
+  /* ── Texto ─────────────────────────────────────────────────
+     El apagado era #5a6a80 (3,5:1 sobre el fondo, no aprueba AA);
+     pasa al valor que ya usaba Depósitos (5,1:1). */
+  --text:#e2e8f0;    --txt:#e2e8f0;
+  --muted:#75869d;   --mut:#75869d;
+  --muted-l:#8ea0b8; --mut2:#8ea0b8;
+
+  /* ── Vidrio y filetes ──────────────────────────────────── */
+  --glass:rgba(255,255,255,.04);   --gl:rgba(255,255,255,.04);
+  --glass-b:rgba(255,255,255,.08); --gl2:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.07);  --bdr:rgba(255,255,255,.07);
+  --border-b:rgba(255,255,255,.12); --bdr2:rgba(255,255,255,.12);
+  --border-s:rgba(255,255,255,.13);
+  --focus:#4dd6ff;
+
+  /* ── Forma y profundidad ───────────────────────────────── */
+  --r:14px; --radius:14px; --radius-s:10px;
+  --shadow:0 8px 32px rgba(0,0,0,.45); --shd:0 8px 32px rgba(0,0,0,.45);
+  --shadow-l:0 22px 64px rgba(0,0,0,.6);
+
+  /* ── Tipografía y movimiento ───────────────────────────── */
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace;
+  --display:'Manrope','DM Sans',sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+/* Foco visible con teclado en toda la app. Los campos que ya marcan
+   el foco con el borde (outline:none en su propia regla) le ganan. */
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}

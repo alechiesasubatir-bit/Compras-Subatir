@@ -243,3 +243,8 @@ nav.sbnav a[data-nav="stock"][href="reposicion.html"]{--c:192,132,252}  /* viole
   nav.sbnav a.sbnl,nav.sbnav .sbtab{transition:none}
   nav.sbnav a.sbnl:hover{transform:none}
 }
+
+/* Botón de tema sólo con ícono cuando el renglón del logo no alcanza
+   (nav.js pone .tema-corto antes de recurrir a .baja). 30/11/2026 */
+.sbhdr.tema-corto .sb-tema-t{display:none}
+.sbhdr.tema-corto .sb-tema-btn{padding:0 8px}

@@ -206,16 +206,25 @@
     if (!nav.classList.contains('agrupado')) return;
     var hdr = nav.parentElement, tabs = nav.querySelector('.sbtabs');
     if (!hdr || !tabs) return;
-    if (window.innerWidth < EN_LINEA_DESDE) { nav.classList.remove('baja'); return; }
+    if (window.innerWidth < EN_LINEA_DESDE) { nav.classList.remove('baja'); hdr.classList.remove('tema-corto'); return; }
     var cs = getComputedStyle(hdr);
     var libre = hdr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    var gap = 16, usado = tabs.getBoundingClientRect().width + 2 * gap;
-    for (var i = 0; i < hdr.children.length; i++) {
-      var c = hdr.children[i];
-      if (c === nav || c.tagName === 'SCRIPT' || c.tagName === 'STYLE') continue;
-      usado += c.getBoundingClientRect().width;
+    function usado() {
+      var gap = 16, u = tabs.getBoundingClientRect().width + 2 * gap;
+      for (var i = 0; i < hdr.children.length; i++) {
+        var c = hdr.children[i];
+        if (c === nav || c.tagName === 'SCRIPT' || c.tagName === 'STYLE') continue;
+        u += c.getBoundingClientRect().width;
+      }
+      return u;
     }
-    nav.classList.toggle('baja', usado > libre);
+    // Antes de bajar las pestañas, el botón de tema deja sólo el ícono
+    // (2.0, 30/11/2026): su texto "Modo oscuro" eran los ~70 px que hacían
+    // bajar el menú en Pedidos a 1536. El rótulo sigue en title/aria-label.
+    hdr.classList.remove('tema-corto');
+    var sobra = usado() > libre;
+    if (sobra) { hdr.classList.add('tema-corto'); sobra = usado() > libre; }
+    nav.classList.toggle('baja', sobra);
   }
   var _ro = null;
   function vigilar(nav) {

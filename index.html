@@ -16,30 +16,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1223"/>
 <style>
 /* ═══ DESIGN SYSTEM ═════════════════════════════════════════ */
-:root{
-  --bg:    #07090f;
-  --bg2:   #0c1119;
-  --bg3:   #111926;
-  --teal:  #0e8aaa;
-  --tl:    #1bc8ff;
-  --or:    #f97316;
-  --orl:   #fb923c;
-  --grn:   #22c55e;
-  --amb:   #f59e0b;
-  --red:   #ef4444;
-  --pur:   #a78bfa;
-  --txt:   #e2e8f0;
-  --mut:   #5a6a80;
-  --mut2:  #7a8fa8;
-  --bdr:   rgba(255,255,255,.07);
-  --bdr2:  rgba(255,255,255,.12);
-  --gl:    rgba(255,255,255,.04);
-  --gl2:   rgba(255,255,255,.07);
-  --shd:   0 8px 32px rgba(0,0,0,.45);
-  --r:     14px;
-}
+/* Tokens: sistema.css */
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scrollbar-gutter:stable;overflow-x:hidden}
 body{
@@ -461,18 +441,18 @@ select{color-scheme:dark}
 select option,select optgroup{background:#0c1119;color:#e2e8f0}
 select option:checked,select option:hover{background:#14212f;color:#fff}
 </style>
-<link rel="stylesheet" href="traslados.css?v=2026-11-29.0918"/>
-<link rel="stylesheet" href="nav.css?v=2026-11-29.0918"/>
+<link rel="stylesheet" href="traslados.css?v=2026-11-30.1223"/>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1223"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js?v=2026-11-29.0918"></script>
-<script src="tema.js?v=2026-11-29.0918"></script>
-<script src="subatir-app.js?v=2026-11-29.0918"></script>
-<script src="recepcion-calc.js?v=2026-11-29.0918"></script>
-<script src="traslados.js?v=2026-11-29.0918"></script>
+<script src="supabase-config.js?v=2026-11-30.1223"></script>
+<script src="tema.js?v=2026-11-30.1223"></script>
+<script src="subatir-app.js?v=2026-11-30.1223"></script>
+<script src="recepcion-calc.js?v=2026-11-30.1223"></script>
+<script src="traslados.js?v=2026-11-30.1223"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-29.0918';
+window.APP_VER='2026-11-30.1223';
 </script>
 </head>
 <body>
@@ -532,7 +512,7 @@ window.APP_VER='2026-11-29.0918';
     </a>
     <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
     <nav></nav>
-    <script src="nav.js?v=2026-11-29.0918"></script>
+    <script src="nav.js?v=2026-11-30.1223"></script>
     <div class="hdr-right">
     </div>
   </div>
@@ -576,7 +556,7 @@ window.APP_VER='2026-11-29.0918';
         <div style="flex:0 0 auto;font-size:11px;font-weight:700;color:var(--mut2,#6b7f93);
                     letter-spacing:.5px;text-transform:uppercase;white-space:nowrap">
           🚚 Traslados <span class="badge" id="tr-cnt" style="font-size:9px;margin-left:4px">—</span>
-          <button id="tr-limpiar" style="display:none;margin-left:6px;padding:1px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:none;color:#6b7f93;font-size:9px;cursor:pointer;font-weight:700;letter-spacing:.3px" title="Sacar de la vista los que ya llegaron">✕ Limpiar</button>
+          <button id="tr-limpiar" style="display:none;margin-left:6px;padding:1px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:none;color:var(--muted);font-size:9px;cursor:pointer;font-weight:700;letter-spacing:.3px" title="Sacar de la vista los que ya llegaron">✕ Limpiar</button>
         </div>
         <div id="tr-panel" style="flex:1;min-width:0"></div>
       </div>

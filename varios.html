@@ -15,21 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1223"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
-:root{
-  --bg:    #07090f;
-  --bg2:   #0c1119;
-  --bg3:   #111926;
-  --teal:  #0e8aaa;
-  --teal-l:#1bc8ff;
-  --orange:#f97316;--orange-d:#c2580a;--orange-l:#fb923c;
-  --mono:'IBM Plex Mono',monospace;
-  --glass: rgba(255,255,255,.04);--glass-b:rgba(255,255,255,.08);
-  --border:rgba(255,255,255,.07);--text:#e2e8f0;--muted:#5a6a80;--muted-l:#94a3b8;
-  --danger:#ef4444;--warn:#f59e0b;--ok:#22c55e;
-  --radius:14px;--shadow:0 8px 32px rgba(0,0,0,.45);
-}
+/* Tokens: sistema.css */
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scrollbar-gutter:stable;overflow-x:hidden}
 body{
@@ -412,15 +401,15 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="oc-pdf.js?v=2026-11-29.0918"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-29.0918"/>
-<script src="supabase-config.js?v=2026-11-29.0918"></script>
-<script src="tema.js?v=2026-11-29.0918"></script>
-<script src="subatir-app.js?v=2026-11-29.0918"></script>
+<script src="oc-pdf.js?v=2026-11-30.1223"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1223"/>
+<script src="supabase-config.js?v=2026-11-30.1223"></script>
+<script src="tema.js?v=2026-11-30.1223"></script>
+<script src="subatir-app.js?v=2026-11-30.1223"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-29.0918';
+window.APP_VER='2026-11-30.1223';
 </script>
 </head>
 <body>
@@ -436,7 +425,7 @@ window.APP_VER='2026-11-29.0918';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-29.0918"></script>
+  <script src="nav.js?v=2026-11-30.1223"></script>
   <div class="header-right">
     <!-- Quién opera, en cuentas compartidas. Lo pinta SubatirApp.operador -->
     <span id="oper-chip"></span>

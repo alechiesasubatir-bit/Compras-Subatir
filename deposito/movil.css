@@ -7,14 +7,8 @@
    El panel index.html NO usa esto: es de escritorio y tiene lo
    suyo.
    ============================================================ */
-:root{
-  --bg:#07090f;--bg2:#0c1119;--bg3:#111926;
-  --teal:#0e8aaa;--teal-l:#1bc8ff;
-  --orange:#f97316;--orange-l:#fdba74;
-  --glass:rgba(255,255,255,.04);--border:rgba(255,255,255,.07);--border-s:rgba(255,255,255,.13);
-  --text:#e2e8f0;--muted:#75869d;--muted-l:#8ea0b8;
-  --focus:#4dd6ff;--danger:#ef4444;--ok:#22c55e;--warn:#f59e0b;
-  --mono:'IBM Plex Mono',ui-monospace,monospace;--display:'Manrope',sans-serif;
+:root{ /* propios de este módulo; el resto en sistema.css */
+  --orange-l:#fdba74;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}

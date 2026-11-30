@@ -16,21 +16,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1223"/>
 <style>
 /* ═══ TOKENS ══════════════════════════════════════════════════ */
-:root{
-  --bg0:#040810;--bg1:#080f1c;--bg2:#0b1628;--bg3:#0e1d34;
-  --teal:#0e6b8a;--teal-l:#12a0cc;--teal-g:rgba(14,107,138,.18);
-  --orange:#f97316;--orange-d:#c2580a;
-  --glass:rgba(255,255,255,.035);--glass-b:rgba(255,255,255,.07);
-  --border:rgba(255,255,255,.07);--border-b:rgba(255,255,255,.12);
-  --text:#dde6f0;--muted:#4e6175;--muted-l:#6b7f93;
-  --red:#ef4444;--red-g:rgba(239,68,68,.18);--red-b:rgba(239,68,68,.35);
-  --amber:#f59e0b;--amber-g:rgba(245,158,11,.15);--amber-b:rgba(245,158,11,.3);
-  --green:#22c55e;--green-g:rgba(34,197,94,.12);--green-b:rgba(34,197,94,.25);
-  --mono:'IBM Plex Mono',monospace;
-  --r:13px;--shadow:0 12px 40px rgba(0,0,0,.55);
-}
+/* Tokens: sistema.css */
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scrollbar-gutter:stable;overflow-x:hidden}
 body{
@@ -565,15 +554,15 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-29.0918"/>
-<script src="supabase-config.js?v=2026-11-29.0918"></script>
-<script src="tema.js?v=2026-11-29.0918"></script>
-<script src="subatir-app.js?v=2026-11-29.0918"></script>
-<script src="reposicion-calc.js?v=2026-11-29.0918"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1223"/>
+<script src="supabase-config.js?v=2026-11-30.1223"></script>
+<script src="tema.js?v=2026-11-30.1223"></script>
+<script src="subatir-app.js?v=2026-11-30.1223"></script>
+<script src="reposicion-calc.js?v=2026-11-30.1223"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-29.0918';
+window.APP_VER='2026-11-30.1223';
 </script>
 </head>
 <body>
@@ -589,7 +578,7 @@ window.APP_VER='2026-11-29.0918';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-29.0918"></script>
+  <script src="nav.js?v=2026-11-30.1223"></script>
   <div class="hdr-right">
     <button class="btn btn-orange btn-sm" onclick="openConteo()">📋 Control de Stock</button>
     <button class="btn btn-teal btn-sm" onclick="openNewArt()">➕ Nuevo artículo</button>

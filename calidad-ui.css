@@ -4,19 +4,7 @@
    dos pantallas no se separen con el tiempo.
    ============================================================ */
 /* ═══ TOKENS ══════════════════════════════════════════════════ */
-:root{
-  --bg0:#040810;--bg1:#080f1c;--bg2:#0b1628;--bg3:#0e1d34;
-  --teal:#0e6b8a;--teal-l:#12a0cc;--teal-g:rgba(14,107,138,.18);
-  --orange:#f97316;--orange-d:#c2580a;
-  --glass:rgba(255,255,255,.035);--glass-b:rgba(255,255,255,.07);
-  --border:rgba(255,255,255,.07);--border-b:rgba(255,255,255,.12);
-  --text:#dde6f0;--muted:#4e6175;--muted-l:#6b7f93;
-  --red:#ef4444;--red-g:rgba(239,68,68,.18);--red-b:rgba(239,68,68,.35);
-  --amber:#f59e0b;--amber-g:rgba(245,158,11,.15);--amber-b:rgba(245,158,11,.3);
-  --green:#22c55e;--green-g:rgba(34,197,94,.12);--green-b:rgba(34,197,94,.25);
-  --mono:'IBM Plex Mono',monospace;
-  --r:13px;--shadow:0 12px 40px rgba(0,0,0,.55);
-}
+/* Tokens: sistema.css */
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scrollbar-gutter:stable;overflow-x:hidden}
 body{

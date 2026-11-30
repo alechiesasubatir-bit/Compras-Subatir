@@ -15,8 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1315"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1355"/>
 <style>
 /* ═══ TOKENS ══════════════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -81,16 +80,18 @@ nav{display:flex;gap:3px;flex-wrap:wrap}
 .nl.dim{opacity:.35;cursor:not-allowed;pointer-events:none}
 .hdr-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .ts{font-size:10px;color:var(--muted);font-family:var(--mono)}
+/* 2.0: el mismo botón que Pedidos y Recepción (vidrio con borde, 12px).
+   Antes era sin borde, 11px y en negrita espaciada. */
 .btn{
-  display:inline-flex;align-items:center;gap:5px;padding:6px 13px;
-  border-radius:8px;border:none;cursor:pointer;
-  font-size:11px;font-weight:700;letter-spacing:.4px;transition:all .18s;
+  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;
+  border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.06);cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:.2px;color:var(--text);transition:all .18s;
 }
-.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
-.btn-teal{background:linear-gradient(135deg,var(--teal),var(--teal-l));color:#fff}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.1)}
+.btn-teal{background:linear-gradient(135deg,var(--teal),var(--teal-l));border-color:rgba(27,200,255,.3);color:#fff}
 .btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text)}
-.btn-orange{background:linear-gradient(135deg,var(--orange-d),var(--orange));color:#fff}
-.btn-sm{padding:4px 10px;font-size:10px}
+.btn-orange{background:linear-gradient(135deg,var(--orange-d),var(--orange));border-color:rgba(249,115,22,.3);color:#fff}
+.btn-sm{padding:5px 10px;font-size:11px}
 .spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.12);
   border-top-color:var(--teal-l);border-radius:50%;animation:spin .65s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -139,11 +140,17 @@ nav{display:flex;gap:3px;flex-wrap:wrap}
 .kpi-num{font-family:var(--mono);font-size:21px;font-weight:700;line-height:1;letter-spacing:-.5px}
 .kpi-sub{font-size:10px;color:var(--muted);margin-top:5px;font-family:var(--mono)}
 .kpi-icon{position:absolute;right:11px;top:10px;font-size:15px;opacity:.35}
+/* "Hay que pedir": un clic filtra la tabla a esos artículos */
+.kpi-accion{cursor:pointer}
+.kpi-accion:hover{border-color:rgba(249,115,22,.45)}
+.kpi-accion .kpi-ver{display:block;margin-top:4px;font-size:10px;color:var(--orange-l);font-weight:700}
+/* 2.0: nada se corta con "…": la descripción y el proveedor pasan de renglón */
+.tbl-wrap tbody td:nth-child(3),.tbl-wrap tbody td:nth-child(11){white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .c-teal{color:var(--teal-l)}.c-red{color:var(--red)}.c-amber{color:var(--amber)}
 .c-green{color:var(--green)}.c-orange{color:var(--orange)}
 
 /* ═══ GRID PRINCIPAL ═══════════════════════════════════════════ */
-.main-grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
+.main-grid{display:grid;grid-template-columns:1fr;gap:16px}
 /* min-width:0: si no, la tabla estira la columna en vez de deslizarse en su .tbl-wrap */
 .main-grid > *{min-width:0}
 @media(max-width:920px){.main-grid{grid-template-columns:1fr}}
@@ -222,34 +229,9 @@ tbody td{padding:7px 10px;vertical-align:middle;white-space:nowrap}
 .ibtn-edit{background:rgba(249,115,22,.16);color:var(--orange);border:1px solid rgba(249,115,22,.3)}
 .ibtn-edit:hover{background:rgba(249,115,22,.3);transform:translateY(-1px)}
 
-/* ═══ COLUMNA DERECHA ══════════════════════════════════════════ */
-.right-col{display:flex;flex-direction:column;gap:14px}
-
-/* Donut chart */
-.chart-wrap{height:180px;display:flex;align-items:center;justify-content:center;
-  position:relative}
-.chart-center{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  text-align:center;pointer-events:none;
-}
-.chart-center .big{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text)}
-.chart-center .sml{font-size:9px;color:var(--muted-l);text-transform:uppercase;letter-spacing:.8px}
-
-/* Top críticos list */
-.crit-list{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow-y:auto}
-.crit-item{
-  padding:9px 11px;border-radius:9px;
-  background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.2);
-  display:flex;flex-direction:column;gap:4px;
-}
-.crit-item.medio{background:rgba(245,158,11,.05);border-color:rgba(245,158,11,.2)}
-.crit-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.crit-name{font-size:11px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.crit-badge{font-family:var(--mono);font-size:9px;white-space:nowrap;color:var(--muted-l)}
-.crit-bar-bg{height:4px;background:rgba(255,255,255,.06);border-radius:2px}
-.crit-bar-fill{height:100%;border-radius:2px}
-
-/* Sugerencias */
+/* La columna derecha (anillo de semáforo y "Más críticos") se sacó en la
+   2.0 (30/11/2026): repetía los indicadores y le quitaba 336px a la tabla,
+   que dejaba fuera de la pantalla los botones de cada renglón. */
 
 /* ═══ MODAL ═══════════════════════════════════════════════════ */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);
@@ -506,15 +488,15 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1315"/>
-<script src="supabase-config.js?v=2026-11-30.1315"></script>
-<script src="tema.js?v=2026-11-30.1315"></script>
-<script src="subatir-app.js?v=2026-11-30.1315"></script>
-<script src="reposicion-calc.js?v=2026-11-30.1315"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1355"/>
+<script src="supabase-config.js?v=2026-11-30.1355"></script>
+<script src="tema.js?v=2026-11-30.1355"></script>
+<script src="subatir-app.js?v=2026-11-30.1355"></script>
+<script src="reposicion-calc.js?v=2026-11-30.1355"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1315';
+window.APP_VER='2026-11-30.1355';
 </script>
 </head>
 <body>
@@ -530,26 +512,21 @@ window.APP_VER='2026-11-30.1315';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1315"></script>
+  <script src="nav.js?v=2026-11-30.1355"></script>
   <div class="hdr-right">
     <button class="btn btn-orange btn-sm" onclick="openConteo()">📋 Control de Stock</button>
-    <button class="btn btn-teal btn-sm" onclick="openNewArt()">➕ Nuevo artículo</button>
+    <button class="btn btn-ghost btn-sm" onclick="openNewArt()">➕ Nuevo artículo</button>
     <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
   </div>
 </header>
 
 <!-- ── Ticker banner ─────────────────────────────────────────── -->
 <div class="ticker-bar">
-  <span class="ticker-label">⬡ STOCK</span>
-  <div class="ticker-track">
-    <span class="ticker-item"><span class="ti-dot"></span>Control de Stock — <b>Subatir S.A. / Prolimpio</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Inventario actualizado desde hoja COMPRAS</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Alertas automáticas por stock mínimo</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Seguimiento de órdenes en tránsito y cobertura mensual</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Control de Stock — <b>Subatir S.A. / Prolimpio</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Inventario actualizado desde hoja COMPRAS</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Alertas automáticas por stock mínimo</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Seguimiento de órdenes en tránsito y cobertura mensual</span>
+  <span class="ticker-label">HOY</span>
+  <!-- 2.0: lo arma pintarCinta() (antes: eslóganes y "Inventario actualizado
+       desde hoja COMPRAS", que ya no era cierto) -->
+  <div class="ticker-track" id="ticker-track">
+    <span class="ticker-item"><span class="ti-dot"></span>Cargando…</span>
   </div>
 </div>
 
@@ -588,11 +565,14 @@ window.APP_VER='2026-11-30.1315';
       <div class="kpi-num c-green" id="k-opt">—</div>
       <div class="kpi-sub">cobertura adecuada</div>
     </div>
-    <div class="glass kpi" style="--accent:var(--orange)">
+    <div class="glass kpi kpi-accion" style="--accent:var(--orange)" role="button" tabindex="0"
+         title="Mostrar sólo lo que hay que pedir" onclick="filtrarPedir()"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filtrarPedir();}">
       <div class="kpi-icon">🔔</div>
       <div class="kpi-label">Hay que pedir</div>
       <div class="kpi-num c-amber" id="k-pedir">—</div>
       <div class="kpi-sub" id="k-pedir-sub">con demora contemplada</div>
+      <span class="kpi-ver">Ver cuáles →</span>
     </div>
     <div class="glass kpi kpi-total" style="--accent:var(--teal-l)">
       <div class="kpi-icon">✈</div>
@@ -608,7 +588,7 @@ window.APP_VER='2026-11-30.1315';
     <!-- Izquierda: tabla -->
     <div class="glass" style="padding:18px">
       <div class="sec-hdr">
-        <h2>📋 <em>Inventario de Materia Prima</em></h2>
+        <h2>📋 <em>Inventario</em></h2>
         <div style="display:flex;gap:7px">
           <span class="badge b-info" id="tbl-cnt">—</span>
         </div>
@@ -624,6 +604,7 @@ window.APP_VER='2026-11-30.1315';
           <option value="OPTIMO">🟢 Óptimo</option>
           <option value="TRANSITO">✈ Solo en tránsito</option>
           <option value="REPONER">🔔 Hay que pedir</option>
+          <option value="REVISAR">🔍 Para revisar</option>
         </select>
         <select class="fi" id="f-prov" onchange="applyFilters()">
           <option value="">Todos los proveedores</option>
@@ -647,15 +628,15 @@ window.APP_VER='2026-11-30.1315';
           <thead>
             <tr>
               <th>Est.</th>
-              <th onclick="sortBy('codigo')">Código</th>
-              <th onclick="sortBy('desc')">Descripción</th>
-              <th onclick="sortBy('categoria')">Categoría</th>
-              <th onclick="sortBy('stock')" class="num">Stock</th>
-              <th onclick="sortBy('minimo')" class="num">Mínimo</th>
-              <th onclick="sortBy('consumo')" class="num">Cons./mes</th>
-              <th onclick="sortBy('cobertura')">Cobertura</th>
-              <th onclick="sortBy('pedir')">Pedir antes de</th>
-              <th onclick="sortBy('pendiente')" class="num">En tránsito</th>
+              <th data-sort="codigo" tabindex="0" onclick="sortBy('codigo')">Código</th>
+              <th data-sort="desc" tabindex="0" onclick="sortBy('desc')">Descripción</th>
+              <th data-sort="categoria" tabindex="0" onclick="sortBy('categoria')">Categoría</th>
+              <th data-sort="stock" tabindex="0" onclick="sortBy('stock')" class="num">Stock</th>
+              <th data-sort="minimo" tabindex="0" onclick="sortBy('minimo')" class="num">Mínimo</th>
+              <th data-sort="consumo" tabindex="0" onclick="sortBy('consumo')" class="num">Cons./mes</th>
+              <th data-sort="cobertura" tabindex="0" onclick="sortBy('cobertura')">Cobertura</th>
+              <th data-sort="pedir" tabindex="0" onclick="sortBy('pedir')">Pedir antes de</th>
+              <th data-sort="pendiente" tabindex="0" onclick="sortBy('pendiente')" class="num">En tránsito</th>
               <th>Último proveedor</th>
               <th></th>
             </tr>
@@ -667,33 +648,6 @@ window.APP_VER='2026-11-30.1315';
       </div>
     </div>
 
-    <!-- Derecha -->
-    <div class="right-col">
-
-      <!-- Donut semáforo -->
-      <div class="glass" style="padding:16px">
-        <div class="sec-hdr"><h2>🚦 <em>Semáforo de Stock</em></h2></div>
-        <div class="chart-wrap">
-          <canvas id="chart-sem" width="180" height="180"></canvas>
-          <div class="chart-center">
-            <div class="big" id="chart-pct">—</div>
-            <div class="sml">Óptimos</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Top críticos -->
-      <div class="glass" style="padding:16px">
-        <div class="sec-hdr">
-          <h2>⚠ <em>Más Críticos</em></h2>
-          <span class="badge b-red" id="crit-cnt">—</span>
-        </div>
-        <div class="crit-list" id="crit-list">
-          <div class="empty-td">Sin datos</div>
-        </div>
-      </div>
-
-    </div>
   </div><!-- /main-grid -->
 
 </div><!-- /main -->
@@ -976,7 +930,6 @@ var FILT    = [];
 var CAT_MAP = {};   // NORM(producto) → categoría
 var SORT_K  = 'estado', SORT_D = 'asc';
 var CUR     = null;
-var CHART   = null;
 // Snapshot de las fichas de art_proveedor tal como quedaron pintadas por
 // renderFichasProv (string), para que saveEdit sepa si el usuario tocó
 // algo ahí sin tener que adivinar qué cuenta como "vacío" input por input.
@@ -988,7 +941,7 @@ var FICHAS_ERR = false;
 // Chip visual de categoría
 function catChip(cat){
   if(!cat) return '<span class="muted">—</span>';
-  var c = { 'Envases':['#1bc8ff','rgba(27,200,255,.13)'], 'Consumibles':['#f59e0b','rgba(245,158,11,.14)'], 'Materias Primas':['#a78bfa','rgba(167,139,250,.15)'] }[cat] || ['#7a8fa8','rgba(255,255,255,.06)'];
+  var c = { 'Envases':['#1bc8ff','rgba(27,200,255,.13)'], 'Consumibles':['#2dd4bf','rgba(45,212,191,.13)'], 'Materias Primas':['#a78bfa','rgba(167,139,250,.15)'] }[cat] || ['#7a8fa8','rgba(255,255,255,.06)'];
   return '<span style="display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;color:'+c[0]+';background:'+c[1]+';border:1px solid '+c[0]+'44">'+cat+'</span>';
 }
 function catOf(desc){ return CAT_MAP[ String(desc||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toUpperCase().replace(/\s+/g,' ') ] || ''; }
@@ -1002,8 +955,9 @@ var QK = {}, VK = {};          // QK = keys de precios · VK = keys del maestro 
 
 // ─── Init ─────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', function(){
+  SubatirApp.enlazarRotulos();   // rótulos de formulario unidos a su campo
   if (!URL_AS){
-    toast('Sin URL de Apps Script. Configurá desde el Dashboard.','err');
+    toast('No se pudo conectar con la base de datos.','err');
     document.getElementById('tbody').innerHTML =
       '<tr><td colspan="12" class="empty-td">⚠ <a href="index.html" style="color:var(--teal-l)">Configurar URL →</a></td></tr>';
   } else { load(); }
@@ -1035,7 +989,7 @@ function load(){
   smartFetch(
     URL_AS + '?action=getData&t=' + Date.now(),
     function(d){
-      if(d.error){ setLoading(false); toast('Error: '+d.error,'err'); return; }
+      if(d.error){ setLoading(false); toast('No se pudo leer el inventario. '+errTxt(d.error),'err'); return; }
       RAW_INV = d.inventario || []; // hoja COMPRAS
       RAW_STK = d.stock      || []; // hoja INVENTARIO (secundaria)
       RAW_PED = d.pedidos    || []; // hoja OC/Recepción para en-tránsito y proveedor sugerido
@@ -1070,7 +1024,7 @@ function load(){
       });
       setLoading(false);
     },
-    function(e){ setLoading(false); toast('Error de conexión: '+e.message,'err'); }
+    function(e){ setLoading(false); toast(errTxt('conexión '+e.message),'err'); }
   );
 }
 function refresh(){ load(); }
@@ -1596,8 +1550,6 @@ function buildMerged(){
 // ─── Render all ───────────────────────────────────────────────
 function renderAll(){
   applyFilters();
-  renderTopCrit();
-  renderChart();
   renderAlertBar();
   populateProvFilter();
   updateKPIs();
@@ -1653,6 +1605,30 @@ function updateKPIs(){
     }
   }
   setText('k-transit-sub', artTransit + ' artículo' + (artTransit!==1?'s':'') + ' en camino');
+  pintarCinta(crit, FICHAS_ERR ? null : pedir, valorUSD, valorPSO, artTransit);
+}
+
+// ── Cinta "HOY" (2.0, 30/11/2026) ─────────────────────────────
+// Críticos con nombre, lo que hay que pedir con su fecha límite y lo que
+// viene en camino. Antes eran eslóganes.
+function pintarCinta(crit, pedir, usd, pso, enCamino){
+  var tr = document.getElementById('ticker-track'); if (!tr) return;
+  var it = [];
+  var item = function(txt, alerta){ it.push('<span class="ticker-item' + (alerta ? ' ti-alerta' : '') + '"><span class="ti-dot"></span>' + txt + '</span>'); };
+  var nombres = function(l){ return l.slice(0, 4).map(function(x){ return esc(x.desc); }).join(', ') + (l.length > 4 ? '…' : ''); };
+  if (crit.length) item('Críticos: <b>' + crit.length + '</b> · ' + nombres(crit), true);
+  if (pedir && pedir.length){
+    var orden = pedir.slice().sort(function(a,b){ return (a.rep.diasParaPedir||0) - (b.rep.diasParaPedir||0); });
+    item('Hay que pedir: <b>' + pedir.length + '</b> · ' + orden.slice(0, 4).map(function(x){
+      return esc(x.desc) + (x.rep.fechaLimite ? ' (' + (x.rep.diasParaPedir < 0 ? 'atrasado' : 'antes del ' + fmtFecha(x.rep.fechaLimite)) + ')' : '');
+    }).join(', ') + (orden.length > 4 ? '…' : ''), orden.some(function(x){ return x.rep.senal === 'ATRASADO'; }));
+  } else if (pedir === null) item('Hay que pedir: <b>—</b> · no se pudo leer la configuración', true);
+  if (enCamino) item('En camino: <b>' + enCamino + ' artículo' + (enCamino !== 1 ? 's' : '') + '</b>' +
+    (usd ? ' · <b>U$S ' + fmtN(Math.round(usd)) + '</b>' : '') + (pso ? ' · <b>$ ' + fmtN(Math.round(pso)) + '</b>' : ''), false);
+  if (!it.length) item('Stock al día: sin críticos ni pedidos pendientes', false);
+  var una = it.join('');
+  while (it.length < 4) { it = it.concat(it); una = it.join(''); }
+  tr.innerHTML = una + una;
 }
 
 // ─── Alert banner ─────────────────────────────────────────────
@@ -1660,7 +1636,7 @@ function renderAlertBar(){
   var c = MERGED.filter(function(x){return x.estado==='CRITICO'});
   var bar = document.getElementById('alert-bar');
   if(c.length){
-    var names = c.slice(0,3).map(function(x){return x.desc.slice(0,20);}).join(', ');
+    var names = c.slice(0,3).map(function(x){return x.desc;}).join(', ');   // completo: antes cortaba en 20 letras
     var extra = c.length>3?' y '+(c.length-3)+' más.':'.';
     setText('alert-txt','STOCK CRÍTICO: '+c.length+' artículo(s) requieren reposición urgente — '+names+extra);
     bar.style.display='flex';
@@ -1677,9 +1653,13 @@ function applyFilters(){
 
   FILT = MERGED.filter(function(x){
     if(q && (x.desc+' '+x.codigo).toLowerCase().indexOf(q)<0) return false;
-    if(est === 'REPONER'){
+    // "Hay que pedir" = lo mismo que cuenta su indicador (atrasados + a
+    // pedir). Los "para revisar" sumaban acá y el filtro mostraba más
+    // artículos que el número de la tarjeta: ahora tienen su opción.
+    if(est === 'REPONER' || est === 'REVISAR'){
       var s = (x.rep||{}).senal;
-      if(s!=='ATRASADO' && s!=='PEDIR' && s!=='REVISAR') return false;
+      if(est === 'REPONER' && s!=='ATRASADO' && s!=='PEDIR') return false;
+      if(est === 'REVISAR' && s!=='REVISAR') return false;
     } else if(est && x.estado!==est) return false;
     // Proveedor: coincide si el artículo lo tiene en CUALQUIERA de sus proveedores
     // (lista de precios / historial de OC / ficha), no solo como último proveedor
@@ -1728,7 +1708,15 @@ function sortVal(a,b){
 
 function sortBy(k){
   SORT_D = SORT_K===k && SORT_D==='asc'?'desc':'asc'; SORT_K=k;
+  SubatirApp.marcarOrden(SORT_K, SORT_D);   // flecha + aria-sort
   applyFilters();
+}
+// Clic en "Hay que pedir": la tabla muestra justo esos artículos
+function filtrarPedir(){
+  document.getElementById('f-est').value = 'REPONER';
+  applyFilters();
+  var t = document.querySelector('.tbl-wrap');
+  if (t && t.scrollIntoView) t.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 function clearFilters(){
@@ -1757,11 +1745,11 @@ function renderTable(){
     if(cobVal === null){
       cobCls   = 'muted'; cobLabel = '—';
     } else if(cobVal < 1){
-      cobCls   = 'crit';  cobLabel = cobVal.toFixed(1) + ' meses';
+      cobCls   = 'crit';  cobLabel = fmtMeses(cobVal);
     } else if(cobVal < 2){
-      cobCls   = 'medio'; cobLabel = cobVal.toFixed(1) + ' meses';
+      cobCls   = 'medio'; cobLabel = fmtMeses(cobVal);
     } else {
-      cobCls   = 'optimo'; cobLabel = cobVal.toFixed(1) + ' meses';
+      cobCls   = 'optimo'; cobLabel = fmtMeses(cobVal);
     }
 
     var stockClr = (x.minimo>0 && x.stock<=x.minimo) ? 'var(--red)' : (x.minimo>0 && x.stock<=x.minimo*1.5) ? 'var(--amber)' : 'var(--text)';
@@ -1775,7 +1763,7 @@ function renderTable(){
     // Estado: badge con texto
     html += '<td><span class="est-badge '+estCls+'">'+estLabel+'</span></td>';
     html += '<td style="font-family:var(--mono);font-size:10px;color:var(--muted-l)">'+(x.codigo||'—')+'</td>';
-    html += '<td style="max-width:210px;overflow:hidden;text-overflow:ellipsis" title="'+esc(x.desc)+'">'+esc(x.desc)+(x._mod?'<span class="badge b-info" style="margin-left:4px;font-size:8px">⚙</span>':'')+'</td>';
+    html += '<td>'+esc(x.desc)+(x._mod?'<span class="badge b-info" style="margin-left:4px;font-size:8px">⚙</span>':'')+'</td>';
     html += '<td>'+catChip(x.categoria)+'</td>';
     html += '<td class="num" style="color:'+stockClr+';font-weight:700">'+fmtN(x.stock)+'</td>';
     html += '<td class="num" style="color:var(--muted-l)">'+( x.minimo>0?fmtN(x.minimo):'—')+'</td>';
@@ -1791,74 +1779,16 @@ function renderTable(){
     var provExtra = otros.length
       ? '<span class="badge b-info" style="margin-left:4px;font-size:8px" title="También: '+esc(otros.join(' · '))+'">+'+otros.length+'</span>'
       : '';
-    html += '<td style="max-width:130px;font-size:11px;color:var(--muted-l)"><span style="display:inline-block;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle" title="'+esc(x.proveedor||'')+'">'+esc(x.proveedor||'—')+'</span>'+provExtra+'</td>';
+    html += '<td style="font-size:11px;color:var(--muted-l)">'+esc(x.proveedor||'—')+provExtra+'</td>';
     html += '<td><div class="ract">';
-    html += '<button class="ibtn ibtn-view" title="Ver detalle" onclick="openDetail(\''+esc(x.desc)+'\')">👁 Ver</button>';
-    html += '<button class="ibtn ibtn-edit" title="Ajustar" onclick="openEdit(\''+esc(x.desc)+'\')">✏</button>';
+    html += '<button class="ibtn btn-quieto" title="Ver detalle" onclick="openDetail(\''+esc(x.desc)+'\')">Ver</button>';
+    html += '<button class="ibtn btn-quieto" title="Ajustar stock, mínimo y consumo" onclick="openEdit(\''+esc(x.desc)+'\')">Ajustar</button>';
     html += '</div></td></tr>';
   });
   document.getElementById('tbody').innerHTML = html;
 }
 
-// ─── Top críticos ─────────────────────────────────────────────
-function renderTopCrit(){
-  var items = MERGED.filter(function(x){return x.estado==='CRITICO'||x.estado==='MEDIO'})
-    // sort: null cobertura al fondo, luego de menor a mayor cobertura
-    .sort(function(a,b){
-      var ca = a.cobertura !== null ? a.cobertura : 9999;
-      var cb = b.cobertura !== null ? b.cobertura : 9999;
-      return ca - cb;
-    }).slice(0,8);
-  setText('crit-cnt', items.length + ' alertas');
-  if(!items.length){document.getElementById('crit-list').innerHTML='<div class="empty-td" style="padding:12px">✅ Sin alertas críticas</div>';return;}
-  var html = items.map(function(x){
-    var cls = x.estado==='CRITICO'?'':'medio';
-    var cob = x.cobertura !== null ? x.cobertura : null;
-    var cobPct   = cob !== null ? Math.min(100,(cob/6)*100) : (x.pct||0);
-    var cobColor = cobPct<20?'var(--red)':cobPct<50?'var(--amber)':'var(--green)';
-    var cobLabel = cob !== null ? cob.toFixed(1)+' m' : '—';
-    return '<div class="crit-item '+cls+'">'
-      +'<div class="crit-top"><span class="crit-name">'+esc(x.desc.slice(0,30))+'</span>'
-      +'<span class="crit-badge">'+cobLabel+'</span></div>'
-      +'<div class="crit-bar-bg"><div class="crit-bar-fill" style="width:'+cobPct+'%;background:'+cobColor+'"></div></div>'
-      +'</div>';
-  }).join('');
-  document.getElementById('crit-list').innerHTML = html;
-}
-
 // ─── Sugerencias ──────────────────────────────────────────────
-// ─── Chart ────────────────────────────────────────────────────
-function renderChart(){
-  var crit  = MERGED.filter(function(x){return x.estado==='CRITICO'}).length;
-  var medio = MERGED.filter(function(x){return x.estado==='MEDIO'}).length;
-  var opt   = MERGED.filter(function(x){return x.estado==='OPTIMO'}).length;
-  var sd    = MERGED.filter(function(x){return x.estado==='SINDATO'}).length;
-  var total = crit+medio+opt+sd;
-  var optPct = total>0?Math.round(opt/total*100):0;
-
-  setText('chart-pct', optPct+'%');
-  var ctx = document.getElementById('chart-sem').getContext('2d');
-  if(CHART) CHART.destroy();
-  CHART = new Chart(ctx,{
-    type:'doughnut',
-    data:{
-      labels:['Crítico','Medio','Óptimo','Sin dato'],
-      datasets:[{
-        data:[crit,medio,opt,sd],
-        backgroundColor:['rgba(239,68,68,.8)','rgba(245,158,11,.8)','rgba(34,197,94,.8)','rgba(78,97,117,.5)'],
-        borderWidth:2,borderColor:'#080f1c'
-      }]
-    },
-    options:{
-      cutout:'68%',
-      plugins:{
-        legend:{display:false},
-        tooltip:{callbacks:{label:function(c){return c.label+': '+c.raw+' artículos';}}}
-      }
-    }
-  });
-}
-
 // ─── ¿el artículo tiene a este proveedor? ─────────────────────
 function hasProv(x, prov){
   var id = provId(prov);
@@ -1904,7 +1834,7 @@ function openDetail(desc){
   setText('btn-tog','✏ Editar');
 
   var estLabel = x.estado==='CRITICO'?'🔴 CRÍTICO':x.estado==='MEDIO'?'🟡 MEDIO':x.estado==='OPTIMO'?'🟢 ÓPTIMO':'⚪ Sin dato';
-  var cobStr   = x.cobertura !== null ? x.cobertura.toFixed(1)+' meses' : '—';
+  var cobStr   = x.cobertura !== null ? fmtMeses(x.cobertura) : '—';
   // La unidad puede no estar cargada: sin esto salía "120 undefined"
   var un = function(v){ return fmtN(v) + (x.unidad ? ' '+x.unidad : ''); };
   var tiles = [
@@ -2119,9 +2049,9 @@ function saveEdit(){
   if(catChanged) ops.push(SubatirApp.setCategoria(CUR.desc, newCat));
   Promise.all(ops).then(function(res){
     var err=(res||[]).filter(function(d){ return d && d.error; })[0];
-    if(err){ toast('Error: '+err.error,'err'); return; }
+    if(err){ toast(errTxt(err.error),'err'); return; }
     saveReposicion(CUR.__row).then(function(repErr){
-      if(repErr){ toast('Error: '+repErr,'err'); return; }
+      if(repErr){ toast(errTxt(repErr),'err'); return; }
       closeOv('ov-edit');
       toast('Artículo actualizado ✓','ok');
       load();
@@ -3015,7 +2945,7 @@ function pendingList(){
 function syncAll(){
   var list = pendingList();
   if(!list.length){ toast('Sin cambios pendientes.','info'); return; }
-  if(!URL_AS){ toast('Sin URL de Apps Script configurada.','err'); return; }
+  if(!URL_AS){ toast('No se pudo conectar con la base de datos.','err'); return; }
 
   // Armar operaciones updateRow por artículo (solo los que tienen fila de origen)
   var ops = [];
@@ -3106,6 +3036,10 @@ document.addEventListener('keydown',function(e){
 // Un solo lector de números para toda la app (SubatirApp.num). El de acá
 // cambiaba sólo la primera coma: "1.234,5" daba 1,234.
 function pn(v){ if(v===null||v===undefined||v==='') return 0; var n=SubatirApp.num(v); return isFinite(n)?n:0; }
+// Meses de cobertura con coma decimal: "1.6" se leía como mil seiscientos
+// al lado de "1.000" (punto de miles)
+function fmtMeses(v){ return (+v).toLocaleString('es-UY', {minimumFractionDigits:1, maximumFractionDigits:1}) + ' meses'; }
+function errTxt(m){ return SubatirApp.errTxt(m); }
 function fmtN(n){if(!n&&n!==0)return '—';return n%1===0?n.toLocaleString('es-UY'):(+n).toLocaleString('es-UY',{minimumFractionDigits:1,maximumFractionDigits:1});}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function setText(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}

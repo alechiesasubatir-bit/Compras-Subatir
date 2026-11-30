@@ -40,7 +40,6 @@ function abrir(opts = {}) {
   const html = fs.readFileSync(path.join(RAIZ, 'stock.html'), 'utf8');
   for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(m[1], w, { filename: 'stock.html' });
   w.load = () => {};
-  w.renderChart = () => {};
   const run = (js) => vm.runInContext(js, w);
   w.__INV = opts.inv || INV; w.__PED = opts.ped || [];
   run('RAW_INV=__INV; RAW_PED=__PED; RAW_ENT=[]; RAW_PREC=[]; RAW_PROVS=[]; detectKeys(); buildMerged(); renderAll();');
@@ -105,5 +104,53 @@ describe('stock.html: Control de Stock', () => {
   test('texto sin numero no es una cantidad', () => {
     const p = abrir();
     assert.ok(Number.isNaN(p.w.cntNum('abc')));
+  });
+});
+
+// Versión 2.0 (30/11/2026): revisión de diseño de Stock
+describe('stock.html: 2.0', () => {
+  test('la cobertura usa coma decimal (1.6 se leía como mil seiscientos)', () => {
+    const p = abrir();
+    assert.strictEqual(p.w.fmtMeses(1.6), '1,6 meses');
+    assert.match(p.d.el('tbody').innerHTML, /3,7 meses/);       // 2992 / 800
+    assert.doesNotMatch(p.d.el('tbody').innerHTML, /\d\.\d meses/);
+  });
+
+  test('nada cortado y botones Ver / Ajustar con texto, como en Pedidos', () => {
+    const p = abrir();
+    const html = p.d.el('tbody').innerHTML;
+    assert.doesNotMatch(html, /text-overflow:ellipsis/);
+    assert.match(html, /btn-quieto[^>]*>Ver</);
+    assert.match(html, /btn-quieto[^>]*>Ajustar</);
+  });
+
+  test('el cartel de críticos dice el nombre completo', () => {
+    const inv = [Object.assign({}, INV[0], { 'DESCRIPCIÓN': 'Paradicloro Embolillado Extra Largo', INVENTARIO: 10 })];
+    const p = abrir({ inv });
+    assert.match(p.d.el('alert-txt').textContent, /Paradicloro Embolillado Extra Largo\./);
+  });
+
+  test('"Hay que pedir" filtra lo mismo que cuenta su indicador; "Para revisar" va aparte', () => {
+    const p = abrir();
+    p.run("MERGED[0].rep = { senal: 'REVISAR' }");
+    p.d.el('f-est').value = 'REPONER';
+    p.run('applyFilters()');
+    assert.strictEqual(p.run('FILT.length'), 0, 'un "revisar" no aparece en "Hay que pedir"');
+    p.d.el('f-est').value = 'REVISAR';
+    p.run('applyFilters()');
+    assert.strictEqual(p.run('FILT.length'), 1);
+    p.run("MERGED[0].rep = { senal: 'ATRASADO', diasParaPedir: -3, fechaLimite: '2026-11-20' }");
+    p.run('filtrarPedir()');
+    assert.strictEqual(p.d.el('f-est').value, 'REPONER');
+    assert.strictEqual(p.run('FILT.length'), 1);
+  });
+
+  test('la cinta HOY trae datos, no eslóganes ni "hoja COMPRAS"', () => {
+    const inv = [Object.assign({}, INV[0], { INVENTARIO: 10 })];
+    const p = abrir({ inv, ped: [OC({ __row: 1 })] });
+    const html = p.d.el('ticker-track').innerHTML;
+    assert.match(html, /Críticos: <b>1<\/b> · Botella Pet 500 mL/);
+    assert.match(html, /En camino: <b>1 artículo<\/b> · <b>U\$S 100<\/b>/);
+    assert.doesNotMatch(html, /hoja COMPRAS/);
   });
 });

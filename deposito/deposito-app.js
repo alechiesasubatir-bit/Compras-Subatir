@@ -117,7 +117,7 @@
     wrap.id = 'sb-userbar';
     wrap.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-left:4px';
     wrap.innerHTML =
-      '<span style="font-size:11px;color:var(--muted-l);font-family:var(--mono)">' +
+      '<span class="sb-who" style="font-size:11px;color:var(--muted-l);font-family:var(--mono)">' +
       (profile.role === 'admin' ? '★ ' : '') + esc(who) + '</span>' +
       '<button id="sb-logout" class="btn btn-ghost btn-sm">Salir</button>';
     // Botón ☀/🌙 del modo claro (../tema.js, el mismo de Compras)

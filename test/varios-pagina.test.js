@@ -88,3 +88,35 @@ describe('varios.html', () => {
     assert.strictEqual(p.run('hoy()'), d.getFullYear() + '-' + q(d.getMonth() + 1) + '-' + q(d.getDate()));
   });
 });
+
+// Versión 2.0 (30/11/2026): revisión de diseño de Pedidos Varios
+describe('varios.html: 2.0', () => {
+  const ped = (o) => Object.assign({}, PED, { items: ITEMS.slice() }, o);
+
+  test('Recibir / Ver / Editar con texto: ya no hay dos lápices', async () => {
+    const p = await abrir();
+    p.run('DATA=' + JSON.stringify([ped({ id: 1 }), ped({ id: 2, estado: 'RECIBIDO' })]) + '; applyFilters();');
+    const html = p.d.el('tbody').innerHTML;
+    assert.match(html, /btn-recibir[^>]*>Recibir</);
+    assert.match(html, /btn-quieto[^>]*>Ver</);
+    assert.match(html, /btn-quieto[^>]*>Editar</);
+    assert.doesNotMatch(html, />✎/);
+  });
+
+  test('la cifra no va en verde: la moneda es un prefijo de color', async () => {
+    const p = await abrir();
+    p.run('DATA=' + JSON.stringify([ped({ id: 1, moneda: 'U$S', subtotal: 100, total: 122 }), ped({ id: 2, subtotal: 50, total: 61 })]) + '; applyFilters();');
+    const html = p.d.el('tbody').innerHTML;
+    assert.match(html, /<span class="mon mon-usd">U\$S<\/span>122,00/);
+    assert.match(html, /<span class="mon mon-pso">\$<\/span>61,00/);
+  });
+
+  test('la cinta HOY nombra cada pendiente con su proveedor y días', async () => {
+    const p = await abrir();
+    p.run('DATA=' + JSON.stringify([ped({ id: 1, fecha: '2026-01-01', total: 500 })]) + '; renderKPIs();');
+    const html = p.d.el('ticker-track').innerHTML;
+    assert.match(html, /Pendiente: <b>Ferreteria X<\/b> · Tornillos · hace \d+ días/);
+    assert.match(html, /Falta recibir: <b>\$ 500,00<\/b>/);
+    assert.doesNotMatch(html, /circuito habitual/);
+  });
+});

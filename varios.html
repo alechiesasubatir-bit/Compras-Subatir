@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1437"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1500"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -180,7 +180,12 @@ tbody td{padding:8px 11px;white-space:nowrap;vertical-align:middle}
 
 /* Cells */
 .orden-cell{font-weight:700;color:var(--teal-l);font-size:13px}
-.money-cell{text-align:right;color:var(--ok);font-weight:600;font-family:'IBM Plex Mono',monospace}
+/* 2.0: la cifra en el color del texto (el verde es de "recibido"); la
+   moneda se distingue en el prefijo, U$S verde y $ cian, como en Pedidos */
+.money-cell{text-align:right;color:var(--text);font-weight:600;font-family:'IBM Plex Mono',monospace}
+.mon{font-size:10px;font-weight:700;margin-right:3px}
+.mon-usd{color:var(--ok)}
+.mon-pso{color:var(--teal-l)}
 .muted-cell{color:var(--muted)}
 .num-cell{font-family:'IBM Plex Mono',monospace;text-align:right}
 /* Código: angosto y en mono, para que no empuje la tabla */
@@ -401,15 +406,15 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="oc-pdf.js?v=2026-11-30.1437"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1437"/>
-<script src="supabase-config.js?v=2026-11-30.1437"></script>
-<script src="tema.js?v=2026-11-30.1437"></script>
-<script src="subatir-app.js?v=2026-11-30.1437"></script>
+<script src="oc-pdf.js?v=2026-11-30.1500"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1500"/>
+<script src="supabase-config.js?v=2026-11-30.1500"></script>
+<script src="tema.js?v=2026-11-30.1500"></script>
+<script src="subatir-app.js?v=2026-11-30.1500"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1437';
+window.APP_VER='2026-11-30.1500';
 </script>
 </head>
 <body>
@@ -425,7 +430,7 @@ window.APP_VER='2026-11-30.1437';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1437"></script>
+  <script src="nav.js?v=2026-11-30.1500"></script>
   <div class="header-right">
     <!-- Quién opera, en cuentas compartidas. Lo pinta SubatirApp.operador -->
     <span id="oper-chip"></span>
@@ -434,16 +439,10 @@ window.APP_VER='2026-11-30.1437';
 
 <!-- ── Ticker banner ─────────────────────────────────────────── -->
 <div class="ticker-bar">
-  <span class="ticker-label">🧾 VARIOS</span>
+  <span class="ticker-label">HOY</span>
+  <!-- 2.0: lo arma pintarCinta() (antes: frases fijas) -->
   <div class="ticker-track" id="ticker-track">
-    <span class="ticker-item"><span class="ti-dot"></span>Compras especiales fuera del circuito habitual</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Pendientes: <b id="tk-pend">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Recibidos: <b id="tk-recv">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Se cargan a mano y se cierran al recibir</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Compras especiales fuera del circuito habitual</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Pendientes: <b id="tk-pend2">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Recibidos: <b id="tk-recv2">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Trazabilidad de lo que no es de todos los días</span>
+    <span class="ticker-item"><span class="ti-dot"></span>Cargando…</span>
   </div>
 </div>
 
@@ -515,13 +514,13 @@ window.APP_VER='2026-11-30.1437';
       <table>
         <thead>
           <tr>
-            <th onclick="sortBy('fecha')">Fecha</th>
-            <th onclick="sortBy('proveedor')">Proveedor</th>
+            <th data-sort="fecha" tabindex="0" onclick="sortBy('fecha')">Fecha</th>
+            <th data-sort="proveedor" tabindex="0" onclick="sortBy('proveedor')">Proveedor</th>
             <th>Artículos</th>
             <th style="text-align:right">Cantidad</th>
             <th style="text-align:right">Neto</th>
-            <th style="text-align:right">Total c/IVA</th>
-            <th style="text-align:center">Estado</th>
+            <th data-sort="total" tabindex="0" onclick="sortBy('total')" style="text-align:right">Total c/IVA</th>
+            <th data-sort="estado" tabindex="0" onclick="sortBy('estado')" style="text-align:center">Estado</th>
             <th>Recibido</th>
             <th style="text-align:center">Acción</th>
           </tr>
@@ -748,7 +747,7 @@ function load(){
       setLoading(false);
       var err = r[0].error || r[1].error;
       if(err){
-        toast('Error: '+err.message,'err');
+        toast('No se pudieron leer los pedidos. '+errTxt(err),'err');
         document.getElementById('tbody').innerHTML =
           '<tr class="empty-row"><td colspan="9">⚠ '+esc(err.message)+'<br>'
           +'<span style="font-size:12px">Si dice que falta una tabla o una columna, falta correr '
@@ -912,8 +911,32 @@ function applyFilters(){
     var r = String(x).localeCompare(String(y),'es',{numeric:true});
     return SORT_DIR==='asc' ? r : -r;
   });
+  SubatirApp.marcarOrden(SORT_KEY, SORT_DIR);   // flecha + aria-sort
   render();
 }
+// ── Cinta "HOY" (2.0, 30/11/2026) ─────────────────────────────
+// Cada pendiente con su proveedor y hace cuántos días se pidió, y lo que
+// falta recibir por moneda. Antes eran frases fijas.
+function pintarCinta(pend, partes, sinImporte){
+  var tr = document.getElementById('ticker-track'); if (!tr) return;
+  var hoy = new Date(); hoy.setHours(0,0,0,0);
+  var dias = function(f){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f||''); if(!m) return null;
+    return Math.round((hoy - new Date(+m[1], +m[2]-1, +m[3])) / 86400000); };
+  var it = [];
+  var item = function(txt, alerta){ it.push('<span class="ticker-item' + (alerta ? ' ti-alerta' : '') + '"><span class="ti-dot"></span>' + txt + '</span>'); };
+  pend.slice().sort(function(a,b){ return String(a.fecha||'').localeCompare(String(b.fecha||'')); }).slice(0, 6).forEach(function(d){
+    var n = dias(d.fecha), its = d.items||[];
+    var que = its.length === 1 ? its[0].articulo : (its.length ? its.length + ' artículos' : 'sin artículos');
+    item('Pendiente: <b>' + esc(d.proveedor||'—') + '</b> · ' + esc(que) + (n != null ? ' · hace ' + n + (n === 1 ? ' día' : ' días') : ''), n != null && n > 30);
+  });
+  if (partes.length) item('Falta recibir: <b>' + partes.map(esc).join('</b> · <b>') + '</b>' + (sinImporte ? ' (+' + sinImporte + ' sin importe)' : ''), false);
+  if (!it.length) item('Sin pedidos varios pendientes', false);
+  var una = it.join('');
+  while (it.length < 4) { it = it.concat(it); una = it.join(''); }
+  tr.innerHTML = una + una;
+}
+
+function errTxt(m){ return SubatirApp.errTxt(m); }
 function sortBy(k){
   if(SORT_KEY===k) SORT_DIR = SORT_DIR==='asc'?'desc':'asc';
   else { SORT_KEY=k; SORT_DIR='asc'; }
@@ -933,7 +956,8 @@ function pill(e){
 // El importe vacío se muestra como vacío, nunca como 0
 function money(v, mon){
   if(v==null||v==='') return '<span class="sin-dato">sin importe</span>';
-  return esc(mon||'$')+' '+fmtNum(v,2);
+  var m = mon||'$', usd = /U\$S|USD/i.test(m);
+  return '<span class="mon '+(usd?'mon-usd':'mon-pso')+'">'+esc(m)+'</span>'+fmtNum(v,2);
 }
 function render(){
   var tb=document.getElementById('tbody');
@@ -970,15 +994,18 @@ function render(){
         +(recv ? fmtDate(d.f_recepcion)+(d.recibido_por?('<div style="font-size:11px">'+esc(d.recibido_por)+'</div>'):'') : '—')+'</td>'
       // Un pedido anulado no se recibe: sólo se mira o se edita
       +'<td style="text-align:center"><div class="row-actions" style="justify-content:center">'
-        +'<button class="btn '+(d.estado==='PENDIENTE'?'btn-orange':'btn-ghost')+' btn-sm" style="padding:5px 11px" onclick="openRecibir('+d.id+')">'
-          +(d.estado==='PENDIENTE'?'📥 Recibir':'✎ Ver')+'</button>'
-        +'<button class="icon-btn" title="Editar" onclick="openEditar('+d.id+')">✎</button>'
+        // 2.0: "Ver" y "Editar" con texto (antes "✎ Ver" y otro "✎" suelto:
+        // dos lápices que hacían cosas distintas); Recibir, el compartido
+        +'<button class="btn btn-sm '+(d.estado==='PENDIENTE'?'btn-recibir':'btn-quieto')+'" style="padding:5px 11px" onclick="openRecibir('+d.id+')">'
+          +(d.estado==='PENDIENTE'?'Recibir':'Ver')+'</button>'
+        +'<button class="btn btn-sm btn-quieto" style="padding:5px 11px" title="Editar el pedido" onclick="openEditar('+d.id+')">Editar</button>'
       +'</div></td>'
       +'</tr>';
   }).join('');
 }
 
 function renderKPIs(){
+  SubatirApp.enlazarRotulos();   // rótulos de los formularios unidos a su campo (no repite)
   var pend=DATA.filter(function(d){ return d.estado==='PENDIENTE'; });
   var recv=DATA.filter(function(d){ return d.estado==='RECIBIDO'; });
   // Sólo suma lo que TIENE importe: lo vacío no es cero y no se inventa
@@ -997,8 +1024,7 @@ function renderKPIs(){
   document.getElementById('kpi-monto-sub').textContent =
     sinImporte ? (sinImporte+' pendiente'+(sinImporte===1?'':'s')+' sin importe') : 'de lo que tiene importe';
   var st=function(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; };
-  st('tk-pend',pend.length); st('tk-pend2',pend.length);
-  st('tk-recv',recv.length); st('tk-recv2',recv.length);
+  pintarCinta(pend, partes, sinImporte);
 }
 
 // ── Alta / edición ────────────────────────────────────────────
@@ -1130,7 +1156,7 @@ function guardar(){
   var q = CUR ? SB.from('pedidos_varios').update(row).eq('id',CUR.id).then(function(r){ return r.error?r:{data:{id:CUR.id}}; })
               : SB.from('pedidos_varios').insert(Object.assign({creado_por:whoName()},row)).select('id').single();
   q.then(function(r){
-    if(r.error){ btn.disabled=false; toast('Error: '+r.error.message,'err'); return; }
+    if(r.error){ btn.disabled=false; toast(errTxt(r.error),'err'); return; }
     var pid = CUR ? CUR.id : r.data.id;
     // Los renglones se reescriben enteros: son pocos y así no hay que
     // llevar la cuenta de cuál se editó, cuál se borró y cuál es nuevo.
@@ -1156,7 +1182,7 @@ function guardar(){
         document.getElementById('ed-rut').value.trim(),
         document.getElementById('ed-tel').value.trim());
       btn.disabled=false;
-      if(r2 && r2.error){ toast('Error en los artículos: '+r2.error.message,'err'); return; }
+      if(r2 && r2.error){ toast('Los artículos no se guardaron. '+errTxt(r2.error),'err'); return; }
       toast(CUR?'Pedido actualizado':'Pedido cargado','ok');
       closeModal('ov-edit');
       return ficha.then(load);
@@ -1169,7 +1195,7 @@ function borrar(){
   var q=(CUR.items&&CUR.items.length===1)?('"'+CUR.items[0].articulo+'"'):((CUR.items||[]).length+' artículos');
   if(!confirm('¿Eliminar el pedido de '+q+' a '+CUR.proveedor+'?\n\nNo se puede deshacer.')) return;
   SB.from('pedidos_varios').delete().eq('id',CUR.id).then(function(r){
-    if(r.error){ toast('Error: '+r.error.message,'err'); return; }
+    if(r.error){ toast(errTxt(r.error),'err'); return; }
     toast('Pedido eliminado','ok');
     closeModal('ov-edit'); load();
   });
@@ -1236,7 +1262,7 @@ function recibir(){
   var btn=document.getElementById('rc-save'); btn.disabled=true;
   SB.from('pedidos_varios').update(patch).eq('id',CUR.id).then(function(r){
     btn.disabled=false;
-    if(r.error){ toast('Error: '+r.error.message,'err'); return; }
+    if(r.error){ toast(errTxt(r.error),'err'); return; }
     toast('✅ Pedido recibido y cerrado','ok');
     closeModal('ov-recv'); load();
   });
@@ -1246,7 +1272,7 @@ function reabrir(){
   if(!confirm('¿Reabrir el pedido? Vuelve a Pendiente y se borra la recepción.')) return;
   SB.from('pedidos_varios').update({estado:'PENDIENTE', f_recepcion:null, recibido_por:null})
     .eq('id',CUR.id).then(function(r){
-      if(r.error){ toast('Error: '+r.error.message,'err'); return; }
+      if(r.error){ toast(errTxt(r.error),'err'); return; }
       toast('Pedido reabierto','ok');
       closeModal('ov-recv'); load();
     });

@@ -2505,8 +2505,66 @@
     return { dias: dias, estimar: estimar, faltan: faltan, fmt: fmt, texto: texto, celda: celda };
   })();
 
+  // ── Piezas de tabla compartidas (2.0, 30/11/2026) ─────────────
+  //  Nacieron en Pedidos y se usan igual en Recepción: si un botón o
+  //  un mensaje se ve distinto en dos pantallas, uno está mal.
+
+  //  Mensaje de la base -> qué pasó y qué hacer. Postgres contesta en
+  //  inglés técnico ("new row violates row-level security policy…").
+  function errTxt(m) {
+    m = String((m && m.message) || m || '');
+    if (/failed to fetch|networkerror|load failed|timeout|conexi/i.test(m)) return 'No hay conexión con la base: no se guardó. Revisá internet y probá de nuevo.';
+    if (/sesi[oó]n|jwt|expired|refresh token/i.test(m)) return 'Tu sesión venció: volvé a entrar y repetí el cambio.';
+    if (/permission denied|row-level security|no dej[oó] guardar|42501/i.test(m)) return 'No tenés permiso para guardar este cambio. Pedíselo a un administrador.';
+    if (/duplicate key|unique/i.test(m)) return 'Ese dato ya está cargado (quedaría repetido). Revisá el número o el código.';
+    if (/not-null|null value/i.test(m)) return 'Falta completar un dato obligatorio.';
+    return 'La base no aceptó el cambio: ' + m;
+  }
+
+  //  Renglones seguidos de una misma OC: el primero abre el grupo y los
+  //  siguientes van atenuados y sin separador (estilos en sistema.css).
+  function claseGrupo(lista, i, clave) {
+    var g = lista[i] ? clave(lista[i]) : '';
+    var cont = !!g && !!lista[i - 1] && g === clave(lista[i - 1]);
+    var sigue = !!g && !!lista[i + 1] && g === clave(lista[i + 1]);
+    return (cont ? ' oc-cont' : (i ? ' oc-ini' : '')) + (sigue ? ' oc-sigue' : '');
+  }
+
+  //  La flecha y el aria-sort en el encabezado que ordena
+  function marcarOrden(key, dir) {
+    document.querySelectorAll('thead th[data-sort]').forEach(function (th) {
+      var on = th.getAttribute('data-sort') === key;
+      th.className = on ? (dir === 'asc' ? 'sorted-asc' : 'sorted-desc') : '';
+      if (on) th.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+    });
+  }
+
+  //  Cada rótulo de formulario se enlaza con su campo (lectores de
+  //  pantalla, y el clic en el rótulo enfoca el campo)
+  var _rotulos = 0;
+  function enlazarRotulos() {
+    document.querySelectorAll('.form-group').forEach(function (g) {
+      var lb = g.querySelector('label'), campo = g.querySelector('input,select,textarea');
+      if (!lb || !campo || lb.htmlFor || campo.type === 'checkbox') return;
+      if (!campo.id) campo.id = 'campo-' + (++_rotulos);
+      lb.htmlFor = campo.id;
+    });
+  }
+
+  //  Encabezados ordenables con teclado: Enter o espacio sobre un
+  //  th[data-sort] llama al sortBy() de la página
+  if (document.addEventListener) document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var th = e.target && e.target.closest && e.target.closest('thead th[data-sort]');
+    if (!th || typeof window.sortBy !== 'function') return;
+    e.preventDefault();
+    window.sortBy(th.getAttribute('data-sort'));
+  });
+
   // ── Export ─────────────────────────────────────────────────
   window.SubatirApp = {
+    errTxt: errTxt, claseGrupo: claseGrupo, marcarOrden: marcarOrden, enlazarRotulos: enlazarRotulos,
     ready: _ready,
     checkVersion: checkVersion,
     getProfile: function () { return _profile; },

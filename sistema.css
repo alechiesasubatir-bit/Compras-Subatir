@@ -71,3 +71,27 @@
 /* Foco visible con teclado en toda la app. Los campos que ya marcan
    el foco con el borde (outline:none en su propia regla) le ganan. */
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* ── Piezas de tabla compartidas (2.0) ─────────────────────────
+   Pedidos y Recepción. button.x para ganarle al .btn / .icon-btn de
+   cada página, que se carga después. */
+
+/* Acción de un renglón: sólo "Recibir" lleva color, el resto sobrio */
+button.btn-recibir{background:rgba(249,115,22,.18);color:var(--orange-l);border:1px solid rgba(249,115,22,.4)}
+button.btn-recibir:hover{background:rgba(249,115,22,.32);transform:translateY(-1px)}
+button.btn-quieto{background:transparent;color:var(--muted-l);border:1px solid var(--border-b)}
+button.btn-quieto:hover{color:var(--text);background:var(--glass-b);transform:translateY(-1px)}
+
+/* Renglones de una misma OC (SubatirApp.claseGrupo) */
+table tbody tr.oc-sigue{border-bottom-color:transparent}
+table tbody tr.oc-cont td:nth-child(-n+3){color:var(--muted);font-weight:500}
+table tbody tr.oc-cont td.orden-cell{font-size:11px}
+table tbody tr.oc-ini{border-top:1px solid var(--border-b)}
+
+/* Encabezados ordenables, también con teclado */
+thead th[data-sort]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+
+/* Cinta "HOY": los avisos en rojo */
+.ticker-item.ti-alerta b{color:#fca5a5}
+.ticker-item.ti-alerta .ti-dot{background:var(--red);box-shadow:none}
+@media (prefers-reduced-motion: reduce){ .ticker-track{animation:none} }

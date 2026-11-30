@@ -111,3 +111,65 @@ for (const [pagina, modal] of [['recepcion.html', 'edit-overlay'], ['pedidos.htm
     });
   });
 }
+
+// Versión 2.0 (30/11/2026): revisión de diseño de Recepción
+describe('recepcion.html: 2.0', () => {
+  const run = (p, js) => vm.runInContext(js, p.w);
+  const L = (o) => Object.assign({ Fecha: '2026-11-01', Proveedor: 'P', Cantidad: 100, 'Descripción': 'X',
+    'F.Recepción': '', 'ID Inventario': 100 }, o);
+  function conFilas(filas, entregas) {
+    const p = abrirPagina('recepcion.html', { entregas });
+    run(p, 'DATA_RAW=' + JSON.stringify(filas) + '; DATA_DISPLAY=DATA_RAW.slice(); ENTREGAS=' +
+      JSON.stringify(entregas || []) + '; buildEntregasMap();');
+    return p;
+  }
+
+  test('"Por recibir" suma pendientes y parciales, igual que Pedidos; el total son líneas', () => {
+    const p = conFilas([
+      L({ __row: 1, 'N° Orden': '10' }),
+      L({ __row: 2, 'N° Orden': '10' }),
+      L({ __row: 3, 'N° Orden': '11', 'F.Recepción': '2026-11-05' })
+    ], [{ id: 9, pedido_id: 2, cantidad: 40, fecha: '2026-11-03' }]);
+    run(p, 'updateKPIs()');
+    assert.strictEqual(String(p.d.el('kpi-pend').textContent), '2');
+    assert.strictEqual(p.d.el('kpi-pend-sub').textContent, 'incluye 1 parcial');
+    assert.strictEqual(String(p.d.el('kpi-total').textContent), '3');
+    assert.strictEqual(p.d.el('kpi-total-sub').textContent, '2 órdenes');
+    assert.match(p.d.el('hdr-counter').textContent, /^2 por recibir \/ 3 líneas$/);
+  });
+
+  test('la cinta HOY trae datos, no frases fijas', () => {
+    const p = conFilas([L({ __row: 1, 'N° Orden': '10', Fecha: '2026-01-01', 'Demora días': 3 })]);
+    run(p, 'updateKPIs()');
+    const html = p.d.el('ticker-track').innerHTML;
+    assert.match(html, /Atrasadas: <b>1 OC<\/b> · 10/);
+    assert.doesNotMatch(html, /Control de lotes/);
+  });
+
+  test('renglones de una OC agrupados, nada cortado y el mismo botón Recibir que Pedidos', () => {
+    const p = conFilas([L({ __row: 1, 'N° Orden': '10' }), L({ __row: 2, 'N° Orden': '10' }),
+      L({ __row: 3, 'N° Orden': '11', 'F.Recepción': '2026-11-05' })]);
+    run(p, 'FILTERED = DATA_DISPLAY.slice(); renderTable()');
+    const filas = p.d.el('tbody').innerHTML.split('<tr').slice(1);
+    assert.match(filas[0], /class="oc-sigue"/);
+    assert.match(filas[1], /class="oc-cont"/);
+    assert.match(filas[2], /class="oc-ini"/);
+    assert.match(filas[0], /btn-recibir[^>]*>Recibir</);
+    assert.match(filas[2], /btn-quieto[^>]*>Ver</);
+    assert.doesNotMatch(p.d.el('tbody').innerHTML, /text-overflow:ellipsis/);
+  });
+
+  test('la ventana de Recibir resume la línea en una franja con el saldo', () => {
+    const p = conFilas([L({ __row: 1, 'N° Orden': '10' })], [{ id: 9, pedido_id: 1, cantidad: 40, fecha: '2026-11-03' }]);
+    run(p, 'openEntrega(1)');
+    const html = p.d.el('entrega-info').innerHTML;
+    assert.match(html, /^<div class="ent-franja">/);
+    assert.match(html, /Saldo pendiente<\/span><span class="ef-v"[^>]*>60</);
+    assert.strictEqual((html.match(/class="ef-i/g) || []).length, 6, 'los seis datos siguen estando');
+  });
+
+  test('los errores de la base usan el mismo texto que Pedidos', () => {
+    const p = conFilas([]);
+    assert.match(p.w.errTxt('permission denied for table entregas'), /No tenés permiso/);
+  });
+});

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1244"/>
+<link rel="stylesheet" href="sistema.css?v=2026-11-30.1315"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -228,10 +228,12 @@ tbody td{padding:7px 8px;white-space:nowrap;vertical-align:middle}
    en las pantallas angostas. Así pide 51. */
 #main-table th:nth-child(6){white-space:normal;line-height:1.2;
   padding-left:6px;padding-right:6px;letter-spacing:.2px}
-/* El corte con puntos suspensivos. La celda de acción no: ahí hay
-   un botón, recortarlo lo dejaría a medias. */
-#main-table tbody td{overflow:hidden;text-overflow:ellipsis}
-#main-table tbody td:last-child{overflow:visible}
+/* 2.0 (30/11/2026): nada se corta con "…" (principio 4 de PRODUCT.md).
+   Los anchos siguen igual; lo largo pasa al renglón de abajo. */
+#main-table tbody td{overflow-wrap:anywhere}
+#main-table tbody td:nth-child(3),#main-table tbody td:nth-child(5){white-space:normal;line-height:1.3}
+/* Un código no se parte al medio */
+#main-table tbody td.cod-cell{overflow-wrap:normal;word-break:keep-all}
 
 /* Pantallas angostas (tablet, celular acostado): se van cayendo las
    columnas menos usadas para que lo que queda se pueda leer. */
@@ -264,13 +266,12 @@ tbody td{padding:7px 8px;white-space:nowrap;vertical-align:middle}
 }
 
 /* Cells */
-.orden-cell{font-weight:700;color:var(--teal-l);font-size:13px}
+.orden-cell{font-weight:700;color:var(--text);font-size:13px;font-family:'IBM Plex Mono',monospace}
 .money-cell{text-align:right;color:var(--ok);font-weight:600;font-family:'IBM Plex Mono',monospace}
 .muted-cell{color:var(--muted)}
 .num-cell{font-family:'IBM Plex Mono',monospace;text-align:right}
 /* Código: angosto y en mono, para que no empuje la tabla */
-.cod-cell{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--teal-l);
-  white-space:nowrap;max-width:86px;overflow:hidden;text-overflow:ellipsis}
+.cod-cell{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:-.3px;color:var(--teal-l)}
 .delay-cell{font-family:'IBM Plex Mono',monospace;color:var(--danger);font-weight:700;font-size:11px;white-space:nowrap}
 
 /* Pills */
@@ -435,6 +436,18 @@ label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.4px;text
 .detail-value{font-size:13px;font-weight:600}
 .detail-item.span2{grid-column:1/-1}
 .detail-divider{grid-column:1/-1;height:1px;background:var(--border);margin:4px 0}
+/* 2.0: el resumen de la línea en una sola franja (eran seis recuadros que
+   ocupaban media ventana) y el pie con "Registrar entrega" siempre a la
+   vista: antes había que bajar casi dos pantallas para llegar. */
+.ent-franja{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;
+  padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
+.ent-franja .ef-i{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ent-franja .ef-l{font-size:9.5px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.ent-franja .ef-v{font-size:13px;font-weight:600}
+.ent-franja .ef-n{font-family:var(--mono);font-weight:700}
+.ent-franja .ef-saldo{margin-left:auto;text-align:right}
+.ent-franja .ef-saldo .ef-v{font-family:var(--mono);font-size:19px;font-weight:800}
+#edit-overlay .modal-footer{position:sticky;bottom:0;z-index:2;background:var(--bg2);flex-wrap:wrap}
 
 /* Confirm modal */
 .confirm-modal{max-width:420px}
@@ -485,15 +498,15 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1244"/>
-<script src="supabase-config.js?v=2026-11-30.1244"></script>
-<script src="tema.js?v=2026-11-30.1244"></script>
-<script src="subatir-app.js?v=2026-11-30.1244"></script>
-<script src="recepcion-calc.js?v=2026-11-30.1244"></script>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1315"/>
+<script src="supabase-config.js?v=2026-11-30.1315"></script>
+<script src="tema.js?v=2026-11-30.1315"></script>
+<script src="subatir-app.js?v=2026-11-30.1315"></script>
+<script src="recepcion-calc.js?v=2026-11-30.1315"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1244';
+window.APP_VER='2026-11-30.1315';
 </script>
 </head>
 <body>
@@ -509,7 +522,7 @@ window.APP_VER='2026-11-30.1244';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1244"></script>
+  <script src="nav.js?v=2026-11-30.1315"></script>
   <div class="header-right">
     <!-- Quién opera, en cuentas compartidas. Lo pinta SubatirApp.operador -->
     <span id="oper-chip"></span>
@@ -519,20 +532,11 @@ window.APP_VER='2026-11-30.1244';
 
 <!-- ── Ticker banner ─────────────────────────────────────────── -->
 <div class="ticker-bar">
-  <span class="ticker-label">📥 REC</span>
+  <span class="ticker-label">HOY</span>
+  <!-- 2.0: lo arma pintarCinta() con lo que hay que recibir (antes mezclaba
+       frases fijas con algunos números) -->
   <div class="ticker-track" id="ticker-track">
-    <span class="ticker-item"><span class="ti-dot"></span>Recepción de Mercadería — <b>Subatir S.A. / Prolimpio</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Pendientes de recibir: <b id="tk-pend">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Completas: <b id="tk-recv">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Parciales: <b id="tk-coa">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Sin lote: <b id="tk-lote">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Control de lotes, COA y conformidades</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Recepción de Mercadería — <b>Subatir S.A. / Prolimpio</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Pendientes de recibir: <b id="tk-pend2">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Completas: <b id="tk-recv2">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Parciales: <b id="tk-coa2">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Sin lote: <b id="tk-lote2">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Control de lotes, COA y conformidades</span>
+    <span class="ticker-item"><span class="ti-dot"></span>Cargando…</span>
   </div>
 </div>
 
@@ -542,7 +546,7 @@ window.APP_VER='2026-11-30.1244';
   <!-- KPI Row -->
   <div class="kpi-row">
     <div class="card kpi">
-      <div class="kpi-label">Total Órdenes</div>
+      <div class="kpi-label">Líneas de OC</div>
       <div class="kpi-val c-teal" id="kpi-total">—</div>
       <div class="kpi-sub" id="kpi-total-sub">en el sistema</div>
     </div>
@@ -552,9 +556,9 @@ window.APP_VER='2026-11-30.1244';
       <div class="kpi-sub">entrega incompleta</div>
     </div>
     <div class="card kpi">
-      <div class="kpi-label">Pendientes</div>
+      <div class="kpi-label">Por recibir</div>
       <div class="kpi-val c-warn" id="kpi-pend">—</div>
-      <div class="kpi-sub">sin recibir</div>
+      <div class="kpi-sub" id="kpi-pend-sub">pendientes y parciales</div>
     </div>
     <div class="card kpi">
       <div class="kpi-label">Completas</div>
@@ -619,13 +623,13 @@ window.APP_VER='2026-11-30.1244';
       <table id="main-table">
         <thead id="thead">
           <tr>
-            <th onclick="sortBy('orden')">N° OC</th>
-            <th onclick="sortBy('fecha')">Fecha</th>
-            <th onclick="sortBy('proveedor')">Proveedor</th>
+            <th data-sort="orden" tabindex="0" onclick="sortBy('orden')">N° OC</th>
+            <th data-sort="fecha" tabindex="0" onclick="sortBy('fecha')">Fecha</th>
+            <th data-sort="proveedor" tabindex="0" onclick="sortBy('proveedor')">Proveedor</th>
             <th>Código</th>
             <th>Producto</th>
-            <th onclick="sortBy('estimada')" title="Arribo estimado: fecha de la orden + la demora pactada al comprar">Est. Llegada</th>
-            <th onclick="sortBy('cantidad')" style="text-align:right">Pedido</th>
+            <th data-sort="estimada" tabindex="0" onclick="sortBy('estimada')" title="Arribo estimado: fecha de la orden + la demora pactada al comprar">Est. Llegada</th>
+            <th data-sort="cantidad" tabindex="0" onclick="sortBy('cantidad')" style="text-align:right">Pedido</th>
             <th style="text-align:right">Recibido</th>
             <th style="text-align:right">Saldo</th>
             <th style="text-align:center">Estado</th>
@@ -838,7 +842,7 @@ window.addEventListener('DOMContentLoaded', function(){
   LOCAL = {overrides:{}, new:[], deleted:[], pendingSync:[]};
   saveLocal();
   if (!SCRIPT_URL){
-    toast('No hay URL de Apps Script configurada. Volvé al Dashboard para configurarla.','err');
+    toast('No se pudo conectar con la base de datos.','err');
     document.getElementById('tbody').innerHTML =
       '<tr class="empty-row"><td colspan="13">⚠ Sin conexión. <a href="index.html" style="color:var(--teal-l)">Configurar en Dashboard →</a></td></tr>';
   } else {
@@ -885,10 +889,13 @@ function apiWrite(params, onDone){
     return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]==null?'':params[k]);
   }).join('&') + '&t=' + Date.now();
   smartFetch(url, function(d){
-    if(d && d.error){ toast('Error: ' + d.error, 'err'); onDone && onDone(null); return; }
+    if(d && d.error){ toast(errTxt(d.error), 'err'); onDone && onDone(null); return; }
     onDone && onDone(d || {});
-  }, function(e){ toast('Error de conexión: ' + (e && e.message || e), 'err'); onDone && onDone(null); });
+  }, function(e){ toast(errTxt('conexión ' + (e && e.message || e)), 'err'); onDone && onDone(null); });
 }
+
+// Errores de la base en castellano: SubatirApp.errTxt (compartido)
+function errTxt(m){ return SubatirApp.errTxt(m); }
 
 // ── Carga de datos ────────────────────────────────────────────
 function load(){
@@ -896,7 +903,7 @@ function load(){
   smartFetch(
     SCRIPT_URL + '?action=getData&t=' + Date.now(),
     function(d){
-      if (d.error) { setLoading(false); toast('Error del script: ' + d.error, 'err'); return; }
+      if (d.error) { setLoading(false); toast('No se pudieron leer las órdenes. ' + errTxt(d.error), 'err'); return; }
       DATA_RAW  = d.pedidos || [];
       RAW_PREC  = d.precios || [];
       RAW_CTT   = d.contactos || [];
@@ -1109,25 +1116,59 @@ function updateKPIs(){
       if(falta) sinLote++;
     }
   });
+  // 2.0: el total son LÍNEAS; "Por recibir" = pendientes + parciales, la
+  // misma cuenta que Pedidos (antes acá decía 7 y allá 8)
+  var nOC = {}; all.forEach(function(r){ nOC[String(r[K.orden]||'') + '|' + String(r[K.proveedor]||'')] = 1; });
   setText('kpi-total',      all.length);
-  setText('kpi-total-sub',  all.length + ' líneas de OC');
+  setText('kpi-total-sub',  Object.keys(nOC).length + ' órdenes');
   setText('kpi-parc',       parc);
-  setText('kpi-pend',       pend);
+  setText('kpi-pend',       pend + parc);
+  setText('kpi-pend-sub',   parc ? 'incluye ' + parc + (parc === 1 ? ' parcial' : ' parciales') : 'ninguna parcial');
   setText('kpi-recv',       comp);
   setText('kpi-lote',       sinLote);
   var cardLote=document.getElementById('kpi-lote').closest('.kpi');
   if(cardLote) cardLote.classList.toggle('kpi-alerta', sinLote>0);
-  // Ticker animado con datos
-  ['tk-pend','tk-pend2'].forEach(function(id){ setText(id, pend); });
-  ['tk-recv','tk-recv2'].forEach(function(id){ setText(id, comp); });
-  ['tk-coa','tk-coa2'].forEach(function(id){ setText(id, parc); });
-  ['tk-lote','tk-lote2'].forEach(function(id){ setText(id, sinLote); });
+  pintarCinta(sinLote);
   // Actualizar contador en header
   var hdrCounter = document.getElementById('hdr-counter');
   if (hdrCounter && all.length > 0){
-    hdrCounter.textContent = (parc+pend) + ' por recibir / ' + all.length + ' total';
+    hdrCounter.textContent = (parc+pend) + ' por recibir / ' + all.length + ' líneas';
     hdrCounter.style.display = 'block';
   }
+}
+
+// ── Cinta "HOY" (2.0, 30/11/2026) ─────────────────────────────
+// Lo que mira quien recibe: atrasadas, lo que llega hoy y en la semana,
+// parciales abiertas y faltantes de calidad. Sin frases fijas.
+function pintarCinta(sinLote){
+  var tr = document.getElementById('ticker-track'); if (!tr) return;
+  var atr = {}, hoy = {}, prox = {}, parc = {};
+  (DATA_DISPLAY||[]).forEach(function(r){
+    var st = lineStats(r); if (st.estado === 'COMPLETA') return;
+    var oc = String(r[K.orden]||'');
+    if (st.estado === 'PARCIAL') parc[oc] = true;
+    var est = estLlegadaDe(r); if (!est) return;
+    var f = SubatirApp.llegada.faltan(est);
+    if (f < 0) atr[oc] = true; else if (f === 0) hoy[oc] = true;
+    else if (f <= 7 && (!prox[oc] || est < prox[oc])) prox[oc] = est;
+  });
+  var ks = function(o){ return Object.keys(o).sort(function(a,b){ return pNum(b)-pNum(a); }); };
+  var lista = function(o){ var k = ks(o); return k.slice(0, 6).map(esc).join(', ') + (k.length > 6 ? '…' : ''); };
+  var it = [];
+  var item = function(txt, alerta){ it.push('<span class="ticker-item' + (alerta ? ' ti-alerta' : '') + '"><span class="ti-dot"></span>' + txt + '</span>'); };
+  var n = function(o){ return Object.keys(o).length; };
+  if (n(atr))  item('Atrasadas: <b>' + n(atr) + ' OC</b> · ' + lista(atr), true);
+  if (n(hoy))  item('Llegan hoy: <b>' + n(hoy) + ' OC</b> · ' + lista(hoy), false);
+  if (n(prox)) item('Próximos 7 días: <b>' + n(prox) + ' OC</b> · ' + Object.keys(prox).sort(function(a,b){ return prox[a] < prox[b] ? -1 : 1; })
+                 .slice(0, 6).map(function(oc){ return esc(oc) + ' (' + prox[oc].slice(8,10) + '/' + prox[oc].slice(5,7) + ')'; }).join(', '), false);
+  if (n(parc)) item('Parciales abiertas: <b>' + n(parc) + ' OC</b> · ' + lista(parc), false);
+  var sinCoa = (DATA_DISPLAY||[]).filter(faltaCoa).length;
+  if (sinCoa)  item('Sin COA: <b>' + sinCoa + '</b>', true);
+  if (sinLote) item('Sin lote: <b>' + sinLote + '</b>', true);
+  if (!it.length) item('Nada por recibir: todo al día', false);
+  var una = it.join('');
+  while (it.length < 4) { it = it.concat(it); una = it.join(''); }
+  tr.innerHTML = una + una;
 }
 
 // ── Filtros ───────────────────────────────────────────────────
@@ -1168,8 +1209,7 @@ function clearFilters(){
 function sortBy(key){
   if (SORT_KEY === key) SORT_DIR = SORT_DIR === 'asc' ? 'desc' : 'asc';
   else { SORT_KEY = key; SORT_DIR = 'asc'; }
-  // Actualizar clase visual
-  document.querySelectorAll('thead th').forEach(function(th){ th.className=''; });
+  SubatirApp.marcarOrden(SORT_KEY, SORT_DIR);   // flecha + aria-sort
   sortFiltered();
   renderTable();
 }
@@ -1227,17 +1267,19 @@ function renderTable(){
   if (FILTERED.length === 0){
     html = '<tr class="empty-row"><td colspan="13">Sin resultados con los filtros actuales.</td></tr>';
   } else {
-    FILTERED.forEach(function(r){
+    // Los renglones seguidos de una misma OC forman un grupo (como en Pedidos)
+    var ocDe = function(x){ return String(x[K.orden]||'') + '|' + String(x[K.proveedor]||''); };
+    FILTERED.forEach(function(r, i){
       var orden = r[K.orden] || '—';
       var st = lineStats(r);
       var ultWho = st.entregas.length ? st.entregas[st.entregas.length-1].recibido_por : (r[K.recibido]||'');
-      html += '<tr data-orden="'+esc(String(orden))+'">';
+      html += '<tr class="'+SubatirApp.claseGrupo(FILTERED, i, ocDe).trim()+'" data-orden="'+esc(String(orden))+'">';
       html += '<td class="orden-cell">'+esc(String(orden))+'</td>';
       html += '<td>'+fmtDate(r[K.fecha])+'</td>';
-      html += '<td style="max-width:130px;overflow:hidden;text-overflow:ellipsis">'+esc(String(r[K.proveedor]||'—'))+'</td>';
+      html += '<td>'+esc(String(r[K.proveedor]||'—'))+'</td>';
       var cod = codigoDe(r);
       html += '<td class="cod-cell">'+(cod ? esc(cod) : '<span class="muted-cell">—</span>')+'</td>';
-      html += '<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="'+esc(String(r[K.desc]||''))+'">'+esc(String(r[K.desc]||'—'))+'</td>';
+      html += '<td>'+esc(String(r[K.desc]||'—'))+'</td>';
       // Est. Llegada: se apaga en cuanto la línea llegó completa — un
       // atraso ya resuelto no tiene por qué seguir en rojo.
       html += '<td>'+SubatirApp.llegada.celda(r[K.fecha], r[K.demora], st.estado==='COMPLETA')+'</td>';
@@ -1247,7 +1289,7 @@ function renderTable(){
       html += '<td style="text-align:center">'+estadoPill(st.estado)+'</td>';
       html += '<td style="text-align:center">'+coaCell(r, st)+'</td>';
       html += '<td>'+(ultWho ? '<span class="pill pill-recv" style="font-family:var(--mono)">'+esc(String(ultWho))+'</span>' : '<span class="muted-cell">—</span>')+'</td>';
-      html += '<td style="text-align:center"><button class="btn '+(st.estado==='COMPLETA'?'btn-ghost':'btn-orange')+' btn-sm" style="padding:5px 12px" onclick="openEntrega('+r.__row+')">'+(st.estado==='COMPLETA'?'✎ Ver':'📥 Recibir')+'</button></td>';
+      html += '<td style="text-align:center"><button class="btn btn-sm '+(st.estado==='COMPLETA'?'btn-quieto':'btn-recibir')+'" style="padding:5px 12px" onclick="openEntrega('+r.__row+')">'+(st.estado==='COMPLETA'?'Ver':'Recibir')+'</button></td>';
       html += '</tr>';
     });
   }
@@ -1378,13 +1420,17 @@ function openEntrega(pid){
   var r=findLine(pid); if(!r) return; CUR_LINE=r;
   var st=lineStats(r);
   document.getElementById('edit-title').textContent='OC #'+String(r[K.orden])+' — '+String(r[K.desc]||'');
+  // Una sola franja con los mismos seis datos; el saldo, grande a la derecha
+  var ef = function(l, v, cls){ return '<div class="ef-i"><span class="ef-l">'+l+'</span><span class="ef-v'+(cls?' '+cls:'')+'">'+v+'</span></div>'; };
   document.getElementById('entrega-info').innerHTML =
-    '<div class="detail-item"><div class="detail-label">Proveedor</div><div class="detail-value">'+esc(String(r[K.proveedor]||'—'))+'</div></div>'
-    +'<div class="detail-item"><div class="detail-label">Código</div><div class="detail-value" style="font-family:var(--mono)">'+esc(codigoDe(r)||'—')+'</div></div>'
-    +'<div class="detail-item"><div class="detail-label">Estado</div><div class="detail-value">'+estadoPill(st.estado)+'</div></div>'
-    +'<div class="detail-item"><div class="detail-label">Pedido</div><div class="detail-value">'+fmtNum(st.pedida)+'</div></div>'
-    +'<div class="detail-item"><div class="detail-label">Recibido</div><div class="detail-value" style="color:var(--ok)">'+fmtNum(st.recibido)+'</div></div>'
-    +'<div class="detail-item span2"><div class="detail-label">Saldo pendiente</div><div class="detail-value" style="color:'+(st.saldo>0?'var(--orange-l)':'var(--ok)')+';font-size:17px">'+fmtNum(st.saldo)+'</div></div>';
+    '<div class="ent-franja">'
+    + ef('Proveedor', esc(String(r[K.proveedor]||'—')))
+    + ef('Código', esc(codigoDe(r)||'—'), 'ef-n')
+    + ef('Estado', estadoPill(st.estado))
+    + ef('Pedido', fmtNum(st.pedida), 'ef-n')
+    + ef('Recibido', '<span style="color:var(--ok)">'+fmtNum(st.recibido)+'</span>', 'ef-n')
+    + '<div class="ef-i ef-saldo"><span class="ef-l">Saldo pendiente</span><span class="ef-v" style="color:'+(st.saldo>0?'var(--orange-l)':'var(--ok)')+'">'+fmtNum(st.saldo)+'</span></div>'
+    + '</div>';
   renderHist(r, st);
   var completa = st.estado==='COMPLETA';
   document.getElementById('entrega-form-wrap').style.display = completa ? 'none' : 'block';
@@ -1573,7 +1619,7 @@ function saveEntrega(){
     toast('Guardando correccion…','info');
     SubatirApp.updateEntrega(EDIT_ENTREGA, row).then(function(d){
       document.getElementById('btn-save-entrega').disabled=false;
-      if(d && d.error){ toast('Error: '+d.error,'err'); return; }
+      if(d && d.error){ toast(errTxt(d.error),'err'); return; }
       toast('Entrega corregida ✓','ok');
       EDIT_ENTREGA=null;
       document.getElementById('en-cant').disabled=false;
@@ -1600,7 +1646,7 @@ function saveEntrega(){
   }).then(function(d){
     if(d && d.error){
       document.getElementById('btn-save-entrega').disabled=false;
-      toast('Error: '+d.error,'err'); return;
+      toast(errTxt(d.error),'err'); return;
     }
     // Guardada: el formulario se cierra YA y el botón queda bloqueado hasta
     // la próxima apertura. Antes quedaba abierto, con los mismos datos y el
@@ -1650,7 +1696,7 @@ function delEntrega(id){
   if(!e){ toast('No se encontró la entrega','err'); return; }
   if(!confirm('¿Eliminar esta entrega de '+fmtNum(e.cantidad)+'? Se recalcula el recibido, y después vas a poder devolver esa cantidad al stock.')) return;
   SubatirApp.deleteEntrega(id).then(function(d){
-    if(d && d.error){ toast('Error: '+d.error,'err'); return; }
+    if(d && d.error){ toast(errTxt(d.error),'err'); return; }
     toast('Entrega eliminada','ok');
     SubatirApp.stock.restarAlBorrar({
       descripcion:  String(r[K.desc]||''),
@@ -2072,7 +2118,7 @@ function clearNewForm(){
 function syncPending(){
   var pending = LOCAL.pendingSync || [];
   if (pending.length === 0){ toast('No hay cambios pendientes.','info'); return; }
-  if (!SCRIPT_URL){ toast('Sin URL de Apps Script configurada.','err'); return; }
+  if (!SCRIPT_URL){ toast('No se pudo conectar con la base de datos.','err'); return; }
 
   toast('Sincronizando ' + pending.length + ' cambio(s)…', 'info');
 
@@ -2150,6 +2196,8 @@ document.querySelectorAll('.overlay').forEach(function(el){
 document.addEventListener('keydown', function(e){
   if (e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(function(el){ closeModal(el.id); });
 });
+// Ordenar con teclado lo maneja subatir-app.js (th[data-sort]); rótulos enlazados a sus campos
+SubatirApp.enlazarRotulos();
 
 // ── Helpers ───────────────────────────────────────────────────
 function isPendiente(r){ var v = r[K.recepcion]; return !v || v === '' || v === '0000-00-00'; }

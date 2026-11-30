@@ -315,6 +315,8 @@ Fuera del formato estándar; inventario de la unificación.
 - Foco visible con teclado (`:focus-visible`, anillo `--focus`) en toda la app.
 - El botón de tema queda sólo con ícono cuando el renglón del logo no alcanza, antes de bajar las pestañas.
 
+**Etapa 3 (30/11/2026), Pedidos y Recepción:** piezas compartidas en `sistema.css` (`button.btn-recibir`, `button.btn-quieto`, grupos de OC `tr.oc-ini/.oc-cont/.oc-sigue`, foco de `th[data-sort]`, `.ti-alerta` de la cinta HOY) y en `subatir-app.js` (`SubatirApp.errTxt`, `claseGrupo`, `marcarOrden`, `enlazarRotulos`, y ordenar con Enter/espacio sobre `th[data-sort]`). Indicadores con el mismo criterio en los dos: "Líneas de OC" (no órdenes) y "Por recibir" = pendientes + parciales.
+
 **Pendiente (etapas 3 y 4, por módulo):**
 - **Botones:** Pedidos usa vidrio con borde; Stock, Reposición, Informes y Calidad usan botones sin borde con degradé y letra de 11 px. Se unifican en el estilo de Pedidos al revisar cada módulo.
 - **Componentes repetidos** (botón, insignia, KPI, tabla, modal, aviso) siguen copiados en cada página con pequeñas diferencias; se pasan a `sistema.css` módulo por módulo, al revisarlo, para poder comparar en pantalla.

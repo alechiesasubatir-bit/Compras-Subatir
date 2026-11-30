@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="../sistema.css?v=2026-11-30.1630"/>
+<link rel="stylesheet" href="../sistema.css?v=2026-11-30.1642"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 :root{ /* propios de este módulo; el resto en sistema.css */
@@ -326,7 +326,7 @@ tbody tr:last-child td{border-bottom:none}
    tabla necesita 1016px de ancho mínimo, un poco MENOS que los 1019px que
    necesitaba antes de la columna nueva. O sea que no empeora en pantallas
    chicas. El nombre completo sigue estando en el title de la celda. */
-.desc-cell{max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.desc-cell{max-width:240px;overflow-wrap:anywhere;white-space:normal;line-height:1.3}   /* 2.0: sin "…" */
 /* ── Tandas de importación ───────────────────────────────────
    El color lo pone cada tanda en --tc, así una tanda nueva se pinta
    sola sin tocar el CSS. */
@@ -964,11 +964,11 @@ select.cfg-inp{font-family:inherit}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<link rel="stylesheet" href="../traslados.css?v=2026-11-30.1630"/>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1630"/>
-<script src="../supabase-config.js?v=2026-11-30.1630"></script>
-<script src="deposito-app.js?v=2026-11-30.1630"></script>
-<script src="../traslados.js?v=2026-11-30.1630"></script>
+<link rel="stylesheet" href="../traslados.css?v=2026-11-30.1642"/>
+<link rel="stylesheet" href="nav.css?v=2026-11-30.1642"/>
+<script src="../supabase-config.js?v=2026-11-30.1642"></script>
+<script src="deposito-app.js?v=2026-11-30.1642"></script>
+<script src="../traslados.js?v=2026-11-30.1642"></script>
 <script>
 // ── Versión de la app ────────────────────────────────────────
 //  Toda la app vive dentro de este HTML, así que versionar los
@@ -977,13 +977,13 @@ select.cfg-inp{font-family:inherit}
 //  caché, y si hay una versión nueva la pestaña se recarga sola.
 //  Hace falta porque los operarios dejan la pestaña abierta todo
 //  el día y nunca llegarían a ver un deploy.
-window.APP_VER='2026-11-30.1630';
+window.APP_VER='2026-11-30.1642';
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tema.js?v=2026-11-30.1630"></script>
+<script src="../tema.js?v=2026-11-30.1642"></script>
 </head>
 <body>
 
@@ -1000,7 +1000,7 @@ window.APP_VER='2026-11-30.1630';
   </a>
   <!-- El menú lo arma nav.js, que además sigue la sección a la vista -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1630"></script>
+  <script src="nav.js?v=2026-11-30.1642"></script>
   <div class="header-right">
     <span id="last-update" style="font-size:11px;color:var(--muted)">—</span>
     <button class="btn btn-ghost btn-sm" id="btn-liviano" onclick="toggleLiviano()"
@@ -1016,22 +1016,10 @@ window.APP_VER='2026-11-30.1630';
 
 <!-- ── Ticker banner ─────────────────────────────────────────── -->
 <div class="ticker-bar" aria-hidden="true">
-  <span class="ticker-label">🏬 DEPÓSITOS</span>
+  <span class="ticker-label">HOY</span>
+  <!-- 2.0: lo arma pintarCinta() (antes mezclaba frases fijas con números) -->
   <div class="ticker-track" id="ticker-track">
-    <span class="ticker-item"><span class="ti-dot"></span>Control de stock entre depósitos — <b>Subatir S.A. / Prolimpio</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Artículos: <b id="tk-art">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Stock Furriol: <b id="tk-fur">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Stock Artigas: <b id="tk-art2">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Pallets en tránsito: <b id="tk-tran">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Sin palletizar: <b id="tk-suelto">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Consumo · Venta · Infraestructura</span>
-    <span class="ticker-item"><span class="ti-dot"></span>Control de stock entre depósitos — <b>Subatir S.A. / Prolimpio</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Artículos: <b id="tk-art_b">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Stock Furriol: <b id="tk-fur_b">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Stock Artigas: <b id="tk-art2_b">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Pallets en tránsito: <b id="tk-tran_b">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Sin palletizar: <b id="tk-suelto_b">—</b></span>
-    <span class="ticker-item"><span class="ti-dot"></span>Trazabilidad por QR entre depósitos</span>
+    <span class="ticker-item"><span class="ti-dot"></span>Cargando…</span>
   </div>
 </div>
 
@@ -1110,7 +1098,7 @@ window.APP_VER='2026-11-30.1630';
       </div>
       <div class="sec-tools">
         <span class="badge badge-info" id="tbl-count">—</span>
-        <button class="btn btn-primary btn-sm" onclick="openArticulo()" title="Dar de alta un artículo nuevo">➕ Nuevo artículo</button>
+        <button class="btn btn-ghost btn-sm" onclick="openArticulo()" title="Dar de alta un artículo nuevo">➕ Nuevo artículo</button>
         <button class="btn btn-orange btn-sm" onclick="openReporte()" title="Reportes en Excel o PDF, eligiendo filtros y columnas">📄 Reportes</button>
       </div>
     </div>
@@ -2146,12 +2134,26 @@ function renderKPIs(){
   document.getElementById('kpi-ocup').textContent = caps? pct+'%' : '—';
   document.getElementById('kpi-ocup-sub').textContent = caps? (fmtNum(used)+' de '+fmtNum(caps)+' posiciones') : 'sin estanterías';
   document.getElementById('kpi-ocup-bar').style.width = (caps?pct:0)+'%';
-  var setT=function(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; };
-  setT('tk-art',fmtNum(ART.length)); setT('tk-art_b',fmtNum(ART.length));
-  setT('tk-fur',fmtNum(fur)); setT('tk-fur_b',fmtNum(fur));
-  setT('tk-art2',fmtNum(art)); setT('tk-art2_b',fmtNum(art));
-  setT('tk-suelto',fmtNum(suelto)); setT('tk-suelto_b',fmtNum(suelto));
-  setT('tk-tran',fmtNum(tran)); setT('tk-tran_b',fmtNum(tran));
+  pintarCinta(fur, art, suelto, tran, caps ? pct : null);
+}
+
+// ── Cinta "HOY" (2.0, 30/11/2026) ─────────────────────────────
+// Lo que hay que hacer: qué falta armar en pallets (con los artículos que
+// más tienen suelto), lo que viaja y cómo está el rack.
+function pintarCinta(fur, art, suelto, tran, ocup){
+  var tr = document.getElementById('ticker-track'); if (!tr) return;
+  var it = [];
+  var item = function(txt, alerta){ it.push('<span class="ticker-item' + (alerta ? ' ti-alerta' : '') + '"><span class="ti-dot"></span>' + txt + '</span>'); };
+  var porArmar = ART.map(function(a){ return {a:a, f:faltaArmarOf(a.id)}; })
+    .filter(function(x){ return x.f > 0; }).sort(function(x,y){ return y.f - x.f; });
+  if (porArmar.length) item('Por armar en pallets: <b>' + fmtNum(suelto) + ' u</b> en ' + porArmar.length + ' artículo' + (porArmar.length === 1 ? '' : 's') + ' · '
+    + porArmar.slice(0, 3).map(function(x){ return esc(x.a.descripcion) + ' (' + fmtNum(x.f) + ')'; }).join(', ') + (porArmar.length > 3 ? '…' : ''), true);
+  item('Pallets en tránsito: <b>' + fmtNum(tran) + '</b>', false);
+  item('Stock Furriol: <b>' + fmtNum(fur) + '</b> · Artigas: <b>' + fmtNum(art) + '</b>', false);
+  if (ocup != null) item('Ocupación del rack: <b>' + ocup + '%</b>', ocup >= 90);
+  var una = it.join('');
+  while (it.length < 4) { it = it.concat(it); una = it.join(''); }
+  tr.innerHTML = una + una;
 }
 
 // ── Filtros / orden ────────────────────────────────────────────
@@ -2257,10 +2259,13 @@ function renderArticles(){
         +fmtNum(armado)+(sub?'<span class="arm-sub">'+sub+'</span>':'')
       +'</td>'
       +'<td style="text-align:center;white-space:nowrap">'
-        +'<button class="btn btn-ok btn-sm" onclick="openIngreso('+a.id+')" title="Ingresar mercadería que llegó al depósito">📥 Ingresar</button> '
-        +'<button class="btn btn-pallet btn-sm" onclick="openPallet({artId:'+a.id+'})" title="Armar pallet con lo que hay suelto">🏷 Armar</button>'
+        // 2.0: sobrios, como en Compras. "Armar" lleva color sólo cuando a
+        // ese artículo le queda algo suelto por armar (antes Ingresar verde
+        // y Armar cian llenos en los 123 renglones)
+        +'<button class="btn btn-sm btn-quieto" onclick="openIngreso('+a.id+')" title="Ingresar mercadería que llegó al depósito">Ingresar</button> '
+        +'<button class="btn btn-sm '+(falta>0?'btn-recibir':'btn-quieto')+'" onclick="openPallet({artId:'+a.id+'})" title="Armar pallet con lo que hay suelto">Armar</button>'
         +(sePuedeCorregir(a)
-          ? ' <button class="btn btn-ghost btn-sm" onclick="openAjuste('+a.id+')" title="Corregir el stock contra lo que hay realmente">✏ Corregir</button>'
+          ? ' <button class="btn btn-sm btn-quieto" onclick="openAjuste('+a.id+')" title="Corregir el stock contra lo que hay realmente">Corregir</button>'
           : '')
       +'</td>'
     +'</tr>';

@@ -29,6 +29,16 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hsub{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .header-right{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+/* 2.0 (30/11/2026): a 390px el encabezado medía 507px (Recorrido) y 534px
+   (Solicitar) y la página se iba de costado. El botón de tema queda sólo
+   con el ícono y a la altura de los demás; si aun así no entra, lo de la
+   derecha pasa a un segundo renglón en vez de salirse. */
+@media (max-width:560px){
+  header{flex-wrap:wrap;row-gap:6px}
+  .header-right{flex:1 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
+  .header-right .sb-tema-t{display:none}
+  .header-right .sb-tema-btn{min-height:36px;min-width:40px;justify-content:center;padding:0 10px}
+}
 
 main{padding:14px;max-width:760px;margin:0 auto}
 .card{background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:13px;margin-bottom:13px}

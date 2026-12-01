@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1646"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-01.1519"/>
 <style>
 /* ═══ DESIGN SYSTEM ═════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -108,47 +108,6 @@ body::after{
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:rgba(167,139,250,.25);border-radius:4px}
 
-/* ── Ticker banner ─────────────────────────────────────────── */
-.ticker-bar{
-  position:relative;overflow:hidden;
-  background:linear-gradient(90deg,rgba(14,138,170,.18) 0%,rgba(167,139,250,.12) 50%,rgba(14,138,170,.18) 100%);
-  border-bottom:1px solid rgba(27,200,255,.15);
-  height:32px;display:flex;align-items:center;z-index:100;
-}
-.ticker-bar::before,.ticker-bar::after{
-  content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none;
-}
-.ticker-bar::before{left:0;background:linear-gradient(90deg,rgba(7,9,15,1),transparent)}
-.ticker-bar::after {right:0;background:linear-gradient(270deg,rgba(7,9,15,1),transparent)}
-.ticker-label{
-  position:absolute;left:12px;z-index:3;
-  font-family:'Manrope',sans-serif;font-size:9px;font-weight:800;
-  letter-spacing:1.5px;text-transform:uppercase;
-  color:var(--tl);white-space:nowrap;
-  text-shadow:0 0 10px rgba(27,200,255,.5);
-}
-.ticker-track{
-  display:flex;align-items:center;gap:0;
-  animation:ticker-scroll 40s linear infinite;
-  white-space:nowrap;padding-left:180px;
-}
-.ticker-track:hover{animation-play-state:paused}
-.ticker-item{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:0 24px;font-size:11px;font-family:'DM Sans',sans-serif;color:var(--mut2);
-}
-.ticker-item .ti-dot{
-  width:4px;height:4px;border-radius:50%;background:var(--tl);flex-shrink:0;
-  box-shadow:0 0 6px var(--tl);
-}
-.ticker-item .ti-val{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--tl)}
-.ticker-item .ti-or {font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--orl)}
-.ticker-item .ti-pu {font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--pur)}
-.ticker-item .ti-gr {font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--grn)}
-@keyframes ticker-scroll{
-  0%  {transform:translateX(0)}
-  100%{transform:translateX(-50%)}
-}
 
 /* ── Glass card ────────────────────────────────────────────── */
 .card{
@@ -463,18 +422,18 @@ select{color-scheme:dark}
 select option,select optgroup{background:#0c1119;color:#e2e8f0}
 select option:checked,select option:hover{background:#14212f;color:#fff}
 </style>
-<link rel="stylesheet" href="traslados.css?v=2026-11-30.1646"/>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1646"/>
+<link rel="stylesheet" href="traslados.css?v=2026-12-01.1519"/>
+<link rel="stylesheet" href="nav.css?v=2026-12-01.1519"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js?v=2026-11-30.1646"></script>
-<script src="tema.js?v=2026-11-30.1646"></script>
-<script src="subatir-app.js?v=2026-11-30.1646"></script>
-<script src="recepcion-calc.js?v=2026-11-30.1646"></script>
-<script src="traslados.js?v=2026-11-30.1646"></script>
+<script src="supabase-config.js?v=2026-12-01.1519"></script>
+<script src="tema.js?v=2026-12-01.1519"></script>
+<script src="subatir-app.js?v=2026-12-01.1519"></script>
+<script src="recepcion-calc.js?v=2026-12-01.1519"></script>
+<script src="traslados.js?v=2026-12-01.1519"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1646';
+window.APP_VER='2026-12-01.1519';
 </script>
 </head>
 <body>
@@ -534,18 +493,8 @@ window.APP_VER='2026-11-30.1646';
     </a>
     <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
     <nav></nav>
-    <script src="nav.js?v=2026-11-30.1646"></script>
+    <script src="nav.js?v=2026-12-01.1519"></script>
     <div class="hdr-right">
-    </div>
-  </div>
-
-  <!-- ── Ticker banner ───────────────────────────────────────── -->
-  <div class="ticker-bar">
-    <span class="ticker-label">HOY</span>
-    <!-- 2.0: lo arma pintarCinta() con datos (antes mezclaba números con
-         "Sistema de Compras — Subatir S.A. / Prolimpio") -->
-    <div class="ticker-track" id="ticker-track">
-      <span class="ticker-item"><span class="ti-dot"></span>Cargando…</span>
     </div>
   </div>
 
@@ -1063,7 +1012,6 @@ function isCritical(inv){ return !!String(inv[KEYS.invDesc]||'').trim() && estad
 // ══════════════════════════════════════════════════════════════
 function renderAll(){
   renderKPIs();
-  renderTicker();
   renderHoy();
 }
 
@@ -1144,30 +1092,6 @@ function lineasAbiertas(){
     var est = SubatirApp.llegada.estimar(p[KEYS.fecha], p[KEYS.demora]);
     return { p: p, est: est, f: est ? SubatirApp.llegada.faltan(est) : null, st: statsDe(p) };
   });
-}
-
-// ── Cinta "HOY" (2.0) ────────────────────────────────────────
-function renderTicker(){
-  var tr = document.getElementById('ticker-track'); if (!tr) return;
-  var ab = lineasAbiertas();
-  var pendientes = ab.map(function(x){ return x.p; });
-  var criticos = (DATA.inventario || []).filter(isCritical);
-  var sinCOA = (DATA.pedidos || []).filter(faltaCOA).length;
-  var ocs = function(l){ var o = {}; l.forEach(function(x){ o[String(x.p[KEYS.orden]||'')] = 1; });
-    var k = Object.keys(o).sort(function(a,b){ return pNum(b) - pNum(a); }); return k; };
-  var atr = ocs(ab.filter(function(x){ return x.f !== null && x.f < 0; }));
-  var hoy = ocs(ab.filter(function(x){ return x.f === 0; }));
-  var it = [];
-  var item = function(txt, alerta){ it.push('<span class="ticker-item' + (alerta ? ' ti-alerta' : '') + '"><span class="ti-dot"></span>' + txt + '</span>'); };
-  if (atr.length) item('Atrasadas: <b>' + atr.length + ' OC</b> · ' + esc(atr.slice(0, 6).join(', ')), true);
-  if (hoy.length) item('Llegan hoy: <b>' + hoy.length + ' OC</b> · ' + esc(hoy.join(', ')), false);
-  item('Por recibir: <b>' + pendientes.length + '</b>', false);
-  if (criticos.length) item('Stock crítico: <b>' + criticos.length + '</b> · ' + criticos.slice(0, 3).map(function(x){ return esc(x[KEYS.invDesc]); }).join(', ') + (criticos.length > 3 ? '…' : ''), true);
-  if (sinCOA) item('Sin COA: <b>' + sinCOA + '</b>', true);
-  item('Falta recibir: <b>' + fmtUSD(plataPendiente(pendientes, 'USD')) + '</b> · <b>' + fmtPSO(plataPendiente(pendientes, 'PSO')) + '</b>', false);
-  var una = it.join('');
-  while (it.length < 4) { it = it.concat(it); una = it.join(''); }
-  tr.innerHTML = una + una;
 }
 
 // ── Portada "Hoy" (2.0) ──────────────────────────────────────

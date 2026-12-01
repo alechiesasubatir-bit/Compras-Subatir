@@ -283,8 +283,8 @@ Pestañas de grupo en una cápsula de vidrio (Manrope 800, 13,5 px); el grupo ab
 ### Modal
 Panel noche elevada en degradé, radio 18 px, sombra modal, encabezado y pie separados por filete; velo negro al 65 %.
 
-### Ticker
-Cinta de 32 px bajo el encabezado con indicadores que se desplazan (pausa al pasar el mouse); cifras en Mono cian, puntos de luz, bordes que se funden con el fondo.
+### Ticker (eliminado)
+La cinta de 32 px con texto que corre bajo el encabezado se sacó de todos los módulos el 01/12/2026 (pedido del usuario). No volver a ponerla: lo accionable va en KPIs o en la portada "Hoy" del Dashboard.
 
 ## Do's and Don'ts
 
@@ -318,7 +318,7 @@ Fuera del formato estándar; inventario de la unificación.
 **Etapa 3 (30/11/2026), Pedidos y Recepción:** piezas compartidas en `sistema.css` (`button.btn-recibir`, `button.btn-quieto`, grupos de OC `tr.oc-ini/.oc-cont/.oc-sigue`, foco de `th[data-sort]`, `.ti-alerta` de la cinta HOY) y en `subatir-app.js` (`SubatirApp.errTxt`, `claseGrupo`, `marcarOrden`, `enlazarRotulos`, y ordenar con Enter/espacio sobre `th[data-sort]`). Indicadores con el mismo criterio en los dos: "Líneas de OC" (no órdenes) y "Por recibir" = pendientes + parciales.
 
 **Etapa 3 completa (30/11/2026):** revisados y ajustados los 15 módulos de Compras y la app de Depósitos. Patrones que quedaron como regla:
-- **Cinta "HOY"** sólo con datos accionables (atrasadas, faltantes, lo que hay que pedir o armar); nunca eslóganes.
+- **Sin cinta "HOY"** (texto que corre): se sacó de todos los módulos el 01/12/2026.
 - **Un solo botón de color por barra**; en cada renglón sólo la acción que corresponde lleva color (`button.btn-recibir`), el resto `button.btn-quieto` con texto (no íconos sueltos).
 - **Nada se corta con "…"**: los nombres pasan de renglón.
 - **Indicadores que mienten se van** (promedios de unidades distintas, "Score" que da 100 a todos) y los que piden acción filtran con un clic (`SubatirApp.filtroUrl` para llegar filtrado desde el Dashboard).
@@ -326,4 +326,4 @@ Fuera del formato estándar; inventario de la unificación.
 - **Exportar** agrupado en `details.menu-acc` cuando hay 3 o más formatos.
 - **Celular (Depósitos)**: el encabezado no puede desbordar 390px; el botón de tema va sólo con ícono.
 
-**Quedó a propósito como estaba:** el círculo "19 de 36" y las etiquetas sobre los títulos de Cloro, la pestaña Ranking de Proveedores, las etiquetas "01 · …" de Depósitos y la cinta de Precios (decisión del usuario).
+**Quedó a propósito como estaba:** el círculo "19 de 36" y las etiquetas sobre los títulos de Cloro, la pestaña Ranking de Proveedores, las etiquetas "01 · …" de Depósitos (decisión del usuario). La cinta de Precios se sacó junto con las demás el 01/12/2026.

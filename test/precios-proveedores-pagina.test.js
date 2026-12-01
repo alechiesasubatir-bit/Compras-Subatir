@@ -185,11 +185,4 @@ describe('proveedores.html: 2.0', () => {
     assert.ok(!('k-score' in p.d.els));
   });
 
-  test('la cinta HOY trae datos de proveedores, no eslóganes', () => {
-    const p = prov();
-    p.run('renderKPIs();');
-    const html = p.d.el('ticker-track').innerHTML;
-    assert.match(html, /Con OC en los últimos 90 días: <b>\d+<\/b> de \d+/);
-    assert.doesNotMatch(html, /cadena de suministro/);
-  });
 });

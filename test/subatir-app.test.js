@@ -104,6 +104,25 @@ describe('Fecha estimada de llegada (LLEGADA)', () => {
   });
 });
 
+// Fecha de OC tal que fecha + demora caiga `delta` días desde hoy (fecha local)
+const fechaOC = (demora, delta) => { const h = new Date(); const d = new Date(Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()) + (delta - demora) * 86400000);
+  return d.toISOString().slice(0, 10); };
+
+describe('Renglón pintado por la llegada (claseFila)', () => {
+  const L = APP.llegada;
+  test('hoy amarillo, atrasada naranja, lo demás sin color', () => {
+    assert.strictEqual(L.claseFila(fechaOC(5, 0), 5, false), 'fila-hoy');
+    assert.strictEqual(L.claseFila(fechaOC(5, -1), 5, false), 'fila-atrasada');
+    assert.strictEqual(L.claseFila(fechaOC(5, -30), 5, false), 'fila-atrasada');
+    assert.strictEqual(L.claseFila(fechaOC(5, 1), 5, false), '');
+  });
+  test('lo que ya llegó completo y lo que no tiene demora no se pintan', () => {
+    assert.strictEqual(L.claseFila(fechaOC(5, -3), 5, true), '');
+    assert.strictEqual(L.claseFila(fechaOC(5, 0), 0, false), '');
+    assert.strictEqual(L.claseFila('', 5, false), '');
+  });
+});
+
 describe('Cruce de nombres (MATCH)', () => {
   const M = APP.match;
   test('norm saca tildes y pasa a mayusculas', () => {

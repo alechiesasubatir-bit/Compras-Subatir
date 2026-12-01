@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="../sistema.css?v=2026-11-30.1646"/>
+<link rel="stylesheet" href="../sistema.css?v=2026-12-01.1519"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 :root{ /* propios de este módulo; el resto en sistema.css */
@@ -119,18 +119,6 @@ body::after{
 }
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:transparent}
-/* ── Ticker ──────────────────────────────────────────────────── */
-.ticker-bar{overflow:hidden;background:linear-gradient(90deg,rgba(14,138,170,.18),rgba(167,139,250,.12),rgba(14,138,170,.18));border-bottom:1px solid rgba(27,200,255,.15);height:32px;display:flex;align-items:center;position:relative;z-index:100}
-.ticker-bar::before,.ticker-bar::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none}
-.ticker-bar::before{left:0;background:linear-gradient(90deg,rgba(7,9,15,1),transparent)}
-.ticker-bar::after{right:0;background:linear-gradient(270deg,rgba(7,9,15,1),transparent)}
-.ticker-label{position:absolute;left:12px;z-index:3;font-family:'Manrope',sans-serif;font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal-l);white-space:nowrap;text-shadow:0 0 10px rgba(27,200,255,.5)}
-.ticker-track{display:flex;align-items:center;animation:ticker-scroll 38s linear infinite;white-space:nowrap;padding-left:160px}
-.ticker-track:hover{animation-play-state:paused}
-.ticker-item{display:inline-flex;align-items:center;gap:6px;padding:0 22px;font-size:11px;font-family:'DM Sans',sans-serif;color:var(--muted)}
-.ticker-item .ti-dot{width:4px;height:4px;border-radius:50%;background:var(--teal-l);flex-shrink:0;box-shadow:0 0 5px var(--teal-l)}
-.ticker-item b{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--teal-l)}
-@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 ::-webkit-scrollbar-thumb{background:rgba(167,139,250,.25);border-radius:4px}
 .card{
   position:relative;z-index:1;
@@ -951,7 +939,6 @@ select.cfg-inp{font-family:inherit}
 /* ═══ PRINT ══════════════════════════════════════════════════ */
 @media print{
   header,nav,.toolbar,.row-actions,.sync-badge,#toast-container,.modal,.overlay,
-  .ticker-bar,.segbar,.stage,.dock,.stage-help,.legend,#grid2d-wrap,#toast-host{display:none!important}
   .main>*{animation:none!important}
   body{background:#fff;color:#000}
   .card{box-shadow:none;border:1px solid #ddd;background:#fff}
@@ -964,11 +951,11 @@ select.cfg-inp{font-family:inherit}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<link rel="stylesheet" href="../traslados.css?v=2026-11-30.1646"/>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1646"/>
-<script src="../supabase-config.js?v=2026-11-30.1646"></script>
-<script src="deposito-app.js?v=2026-11-30.1646"></script>
-<script src="../traslados.js?v=2026-11-30.1646"></script>
+<link rel="stylesheet" href="../traslados.css?v=2026-12-01.1519"/>
+<link rel="stylesheet" href="nav.css?v=2026-12-01.1519"/>
+<script src="../supabase-config.js?v=2026-12-01.1519"></script>
+<script src="deposito-app.js?v=2026-12-01.1519"></script>
+<script src="../traslados.js?v=2026-12-01.1519"></script>
 <script>
 // ── Versión de la app ────────────────────────────────────────
 //  Toda la app vive dentro de este HTML, así que versionar los
@@ -977,13 +964,13 @@ select.cfg-inp{font-family:inherit}
 //  caché, y si hay una versión nueva la pestaña se recarga sola.
 //  Hace falta porque los operarios dejan la pestaña abierta todo
 //  el día y nunca llegarían a ver un deploy.
-window.APP_VER='2026-11-30.1646';
+window.APP_VER='2026-12-01.1519';
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tema.js?v=2026-11-30.1646"></script>
+<script src="../tema.js?v=2026-12-01.1519"></script>
 </head>
 <body>
 
@@ -1000,7 +987,7 @@ window.APP_VER='2026-11-30.1646';
   </a>
   <!-- El menú lo arma nav.js, que además sigue la sección a la vista -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1646"></script>
+  <script src="nav.js?v=2026-12-01.1519"></script>
   <div class="header-right">
     <span id="last-update" style="font-size:11px;color:var(--muted)">—</span>
     <button class="btn btn-ghost btn-sm" id="btn-liviano" onclick="toggleLiviano()"
@@ -1013,15 +1000,6 @@ window.APP_VER='2026-11-30.1646';
     </button>
   </div>
 </header>
-
-<!-- ── Ticker banner ─────────────────────────────────────────── -->
-<div class="ticker-bar" aria-hidden="true">
-  <span class="ticker-label">HOY</span>
-  <!-- 2.0: lo arma pintarCinta() (antes mezclaba frases fijas con números) -->
-  <div class="ticker-track" id="ticker-track">
-    <span class="ticker-item"><span class="ti-dot"></span>Cargando…</span>
-  </div>
-</div>
 
 <!-- ═══ MAIN ══════════════════════════════════════════════ -->
 <main class="main" id="main">
@@ -2134,28 +2112,11 @@ function renderKPIs(){
   document.getElementById('kpi-ocup').textContent = caps? pct+'%' : '—';
   document.getElementById('kpi-ocup-sub').textContent = caps? (fmtNum(used)+' de '+fmtNum(caps)+' posiciones') : 'sin estanterías';
   document.getElementById('kpi-ocup-bar').style.width = (caps?pct:0)+'%';
-  pintarCinta(fur, art, suelto, tran, caps ? pct : null);
 }
 
 // ── Cinta "HOY" (2.0, 30/11/2026) ─────────────────────────────
 // Lo que hay que hacer: qué falta armar en pallets (con los artículos que
 // más tienen suelto), lo que viaja y cómo está el rack.
-function pintarCinta(fur, art, suelto, tran, ocup){
-  var tr = document.getElementById('ticker-track'); if (!tr) return;
-  var it = [];
-  var item = function(txt, alerta){ it.push('<span class="ticker-item' + (alerta ? ' ti-alerta' : '') + '"><span class="ti-dot"></span>' + txt + '</span>'); };
-  var porArmar = ART.map(function(a){ return {a:a, f:faltaArmarOf(a.id)}; })
-    .filter(function(x){ return x.f > 0; }).sort(function(x,y){ return y.f - x.f; });
-  if (porArmar.length) item('Por armar en pallets: <b>' + fmtNum(suelto) + ' u</b> en ' + porArmar.length + ' artículo' + (porArmar.length === 1 ? '' : 's') + ' · '
-    + porArmar.slice(0, 3).map(function(x){ return esc(x.a.descripcion) + ' (' + fmtNum(x.f) + ')'; }).join(', ') + (porArmar.length > 3 ? '…' : ''), true);
-  item('Pallets en tránsito: <b>' + fmtNum(tran) + '</b>', false);
-  item('Stock Furriol: <b>' + fmtNum(fur) + '</b> · Artigas: <b>' + fmtNum(art) + '</b>', false);
-  if (ocup != null) item('Ocupación del rack: <b>' + ocup + '%</b>', ocup >= 90);
-  var una = it.join('');
-  while (it.length < 4) { it = it.concat(it); una = it.join(''); }
-  tr.innerHTML = una + una;
-}
-
 // ── Filtros / orden ────────────────────────────────────────────
 function getFiltered(){
   var q=(document.getElementById('f-buscar').value||'').trim().toLowerCase();

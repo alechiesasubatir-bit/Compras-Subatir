@@ -111,12 +111,4 @@ describe('varios.html: 2.0', () => {
     assert.match(html, /<span class="mon mon-pso">\$<\/span>61,00/);
   });
 
-  test('la cinta HOY nombra cada pendiente con su proveedor y días', async () => {
-    const p = await abrir();
-    p.run('DATA=' + JSON.stringify([ped({ id: 1, fecha: '2026-01-01', total: 500 })]) + '; renderKPIs();');
-    const html = p.d.el('ticker-track').innerHTML;
-    assert.match(html, /Pendiente: <b>Ferreteria X<\/b> · Tornillos · hace \d+ días/);
-    assert.match(html, /Falta recibir: <b>\$ 500,00<\/b>/);
-    assert.doesNotMatch(html, /circuito habitual/);
-  });
 });

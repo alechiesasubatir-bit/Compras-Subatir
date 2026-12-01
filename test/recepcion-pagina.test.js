@@ -112,6 +112,10 @@ for (const [pagina, modal] of [['recepcion.html', 'edit-overlay'], ['pedidos.htm
   });
 }
 
+// Fecha de OC tal que fecha + demora caiga `delta` días desde hoy (fecha local)
+const fechaOC = (demora, delta) => { const h = new Date(); const d = new Date(Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()) + (delta - demora) * 86400000);
+  return d.toISOString().slice(0, 10); };
+
 // Versión 2.0 (30/11/2026): revisión de diseño de Recepción
 describe('recepcion.html: 2.0', () => {
   const run = (p, js) => vm.runInContext(js, p.w);
@@ -138,12 +142,18 @@ describe('recepcion.html: 2.0', () => {
     assert.match(p.d.el('hdr-counter').textContent, /^2 por recibir \/ 3 líneas$/);
   });
 
-  test('la cinta HOY trae datos, no frases fijas', () => {
-    const p = conFilas([L({ __row: 1, 'N° Orden': '10', Fecha: '2026-01-01', 'Demora días': 3 })]);
-    run(p, 'updateKPIs()');
-    const html = p.d.el('ticker-track').innerHTML;
-    assert.match(html, /Atrasadas: <b>1 OC<\/b> · 10/);
-    assert.doesNotMatch(html, /Control de lotes/);
+  test('renglón amarillo si llega hoy, naranja si está atrasado, como en Pedidos', () => {
+    const p = conFilas([L({ __row: 1, 'N° Orden': '20', Fecha: fechaOC(3, 0), 'Demora días': 3 }),
+      L({ __row: 2, 'N° Orden': '21', Fecha: fechaOC(3, -1), 'Demora días': 3 }),
+      L({ __row: 3, 'N° Orden': '22', Fecha: fechaOC(3, 2), 'Demora días': 3 }),
+      L({ __row: 4, 'N° Orden': '23', Fecha: fechaOC(3, -1), 'Demora días': 3, 'F.Recepción': '2026-11-05' })]);
+    run(p, 'FILTERED = DATA_DISPLAY.slice(); renderTable()');
+    const filas = p.d.el('tbody').innerHTML.split('<tr').slice(1);
+    const de = (oc) => filas.find((f) => f.includes('data-orden="' + oc + '"'));
+    assert.match(de('20'), /class="[^"]*fila-hoy/);
+    assert.match(de('21'), /class="[^"]*fila-atrasada/);
+    assert.doesNotMatch(de('22'), /fila-(hoy|atrasada)/);
+    assert.doesNotMatch(de('23'), /fila-(hoy|atrasada)/, 'recibida: no se pinta');
   });
 
   test('renglones de una OC agrupados, nada cortado y el mismo botón Recibir que Pedidos', () => {

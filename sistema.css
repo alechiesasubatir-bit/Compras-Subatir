@@ -88,16 +88,40 @@ table tbody tr.oc-cont td:nth-child(-n+3){color:var(--muted);font-weight:500}
 table tbody tr.oc-cont td.orden-cell{font-size:11px}
 table tbody tr.oc-ini{border-top:1px solid var(--border-b)}
 
+/* Llegada estimada en el renglón entero (SubatirApp.llegada.claseFila),
+   Pedidos y Recepción: amarillo = llega hoy, naranja = atrasada.
+   Fondo pleno con texto que contrasta: el renglón redefine las
+   variables de texto para que lo apagado, el cian y el verde de adentro
+   se sigan leyendo. Todo en variables porque tema.js no las convierte:
+   el par claro va abajo, a mano. */
+:root{
+  --fila-hoy-bg:#574500; --fila-hoy-bg-h:#665200; --fila-hoy-raya:#facc15;
+  --fila-atr-bg:#6a2c06; --fila-atr-bg-h:#7a350a; --fila-atr-raya:#fb923c;
+  --fila-txt:#fff8e6; --fila-mut:#eadcb4; --fila-cian:#7dd3fc; --fila-ok:#86efac; --fila-or:#fed7aa;
+}
+html[data-tema="claro"]{
+  --fila-hoy-bg:#fde68a; --fila-hoy-bg-h:#fcdc5c; --fila-hoy-raya:#ca8a04;
+  --fila-atr-bg:#fdba74; --fila-atr-bg-h:#fca95a; --fila-atr-raya:#c2410c;
+  --fila-txt:#231700; --fila-mut:#5b4510; --fila-cian:#0c4a6e; --fila-ok:#14532d; --fila-or:#7c2d12;
+}
+table tbody tr.fila-hoy,table tbody tr.fila-atrasada{
+  --text:var(--fila-txt); --muted:var(--fila-mut); --muted-l:var(--fila-mut);
+  --teal-l:var(--fila-cian); --tl:var(--fila-cian); --ok:var(--fila-ok); --green:var(--fila-ok);
+  --orange-l:var(--fila-or); --orl:var(--fila-or);
+  color:var(--fila-txt);
+}
+table tbody tr.fila-hoy>td{background:var(--fila-hoy-bg);color:var(--fila-txt)}
+table tbody tr.fila-hoy:hover>td{background:var(--fila-hoy-bg-h)}
+table tbody tr.fila-hoy>td:first-child{box-shadow:inset 4px 0 0 var(--fila-hoy-raya)}
+table tbody tr.fila-atrasada>td{background:var(--fila-atr-bg);color:var(--fila-txt)}
+table tbody tr.fila-atrasada:hover>td{background:var(--fila-atr-bg-h)}
+table tbody tr.fila-atrasada>td:first-child{box-shadow:inset 4px 0 0 var(--fila-atr-raya)}
+
 /* Encabezados ordenables, también con teclado; la flecha la pone
    SubatirApp.marcarOrden (Stock no tenía estilo y no se veía) */
 thead th[data-sort]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 thead th.sorted-asc::after{content:' ▲';font-size:9px}
 thead th.sorted-desc::after{content:' ▼';font-size:9px}
-
-/* Cinta "HOY": los avisos en rojo */
-.ticker-item.ti-alerta b{color:#fca5a5}
-.ticker-item.ti-alerta .ti-dot{background:var(--red);box-shadow:none}
-@media (prefers-reduced-motion: reduce){ .ticker-track{animation:none} }
 
 /* ── Menú desplegable de acciones (2.0): "Exportar ▾" ──────────
    <details class="menu-acc"><summary class="btn …">…</summary>

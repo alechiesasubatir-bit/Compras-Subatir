@@ -145,14 +145,6 @@ describe('stock.html: 2.0', () => {
     assert.strictEqual(p.run('FILT.length'), 1);
   });
 
-  test('la cinta HOY trae datos, no eslóganes ni "hoja COMPRAS"', () => {
-    const inv = [Object.assign({}, INV[0], { INVENTARIO: 10 })];
-    const p = abrir({ inv, ped: [OC({ __row: 1 })] });
-    const html = p.d.el('ticker-track').innerHTML;
-    assert.match(html, /Críticos: <b>1<\/b> · Botella Pet 500 mL/);
-    assert.match(html, /En camino: <b>1 artículo<\/b> · <b>U\$S 100<\/b>/);
-    assert.doesNotMatch(html, /hoja COMPRAS/);
-  });
 });
 
 describe('stock.html: enlaces del Dashboard', () => {

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-11-30.1646"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-01.1519"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -42,18 +42,6 @@ body::after{
 }
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-track{background:transparent}
-/* ── Ticker ──────────────────────────────────────────────────── */
-.ticker-bar{overflow:hidden;background:linear-gradient(90deg,rgba(14,138,170,.18),rgba(167,139,250,.12),rgba(14,138,170,.18));border-bottom:1px solid rgba(27,200,255,.15);height:32px;display:flex;align-items:center;position:relative;z-index:100}
-.ticker-bar::before,.ticker-bar::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none}
-.ticker-bar::before{left:0;background:linear-gradient(90deg,rgba(7,9,15,1),transparent)}
-.ticker-bar::after{right:0;background:linear-gradient(270deg,rgba(7,9,15,1),transparent)}
-.ticker-label{position:absolute;left:12px;z-index:3;font-family:'Manrope',sans-serif;font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal-l);white-space:nowrap;text-shadow:0 0 10px rgba(27,200,255,.5)}
-.ticker-track{display:flex;align-items:center;animation:ticker-scroll 38s linear infinite;white-space:nowrap;padding-left:160px}
-.ticker-track:hover{animation-play-state:paused}
-.ticker-item{display:inline-flex;align-items:center;gap:6px;padding:0 22px;font-size:11px;font-family:'DM Sans',sans-serif;color:var(--muted)}
-.ticker-item .ti-dot{width:4px;height:4px;border-radius:50%;background:var(--teal-l);flex-shrink:0;box-shadow:0 0 5px var(--teal-l)}
-.ticker-item b{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--teal-l)}
-@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 ::-webkit-scrollbar-thumb{background:rgba(167,139,250,.25);border-radius:4px}
 .card{
   position:relative;z-index:1;
@@ -498,15 +486,15 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<link rel="stylesheet" href="nav.css?v=2026-11-30.1646"/>
-<script src="supabase-config.js?v=2026-11-30.1646"></script>
-<script src="tema.js?v=2026-11-30.1646"></script>
-<script src="subatir-app.js?v=2026-11-30.1646"></script>
-<script src="recepcion-calc.js?v=2026-11-30.1646"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-01.1519"/>
+<script src="supabase-config.js?v=2026-12-01.1519"></script>
+<script src="tema.js?v=2026-12-01.1519"></script>
+<script src="subatir-app.js?v=2026-12-01.1519"></script>
+<script src="recepcion-calc.js?v=2026-12-01.1519"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-11-30.1646';
+window.APP_VER='2026-12-01.1519';
 </script>
 </head>
 <body>
@@ -522,23 +510,13 @@ window.APP_VER='2026-11-30.1646';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-11-30.1646"></script>
+  <script src="nav.js?v=2026-12-01.1519"></script>
   <div class="header-right">
     <!-- Quién opera, en cuentas compartidas. Lo pinta SubatirApp.operador -->
     <span id="oper-chip"></span>
     <div id="hdr-counter" style="display:none;font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--warn);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);padding:4px 10px;border-radius:20px;white-space:nowrap"></div>
   </div>
 </header>
-
-<!-- ── Ticker banner ─────────────────────────────────────────── -->
-<div class="ticker-bar">
-  <span class="ticker-label">HOY</span>
-  <!-- 2.0: lo arma pintarCinta() con lo que hay que recibir (antes mezclaba
-       frases fijas con algunos números) -->
-  <div class="ticker-track" id="ticker-track">
-    <span class="ticker-item"><span class="ti-dot"></span>Cargando…</span>
-  </div>
-</div>
 
 <!-- ═══ MAIN ══════════════════════════════════════════════ -->
 <div class="main">
@@ -1128,7 +1106,6 @@ function updateKPIs(){
   setText('kpi-lote',       sinLote);
   var cardLote=document.getElementById('kpi-lote').closest('.kpi');
   if(cardLote) cardLote.classList.toggle('kpi-alerta', sinLote>0);
-  pintarCinta(sinLote);
   // Actualizar contador en header
   var hdrCounter = document.getElementById('hdr-counter');
   if (hdrCounter && all.length > 0){
@@ -1140,37 +1117,6 @@ function updateKPIs(){
 // ── Cinta "HOY" (2.0, 30/11/2026) ─────────────────────────────
 // Lo que mira quien recibe: atrasadas, lo que llega hoy y en la semana,
 // parciales abiertas y faltantes de calidad. Sin frases fijas.
-function pintarCinta(sinLote){
-  var tr = document.getElementById('ticker-track'); if (!tr) return;
-  var atr = {}, hoy = {}, prox = {}, parc = {};
-  (DATA_DISPLAY||[]).forEach(function(r){
-    var st = lineStats(r); if (st.estado === 'COMPLETA') return;
-    var oc = String(r[K.orden]||'');
-    if (st.estado === 'PARCIAL') parc[oc] = true;
-    var est = estLlegadaDe(r); if (!est) return;
-    var f = SubatirApp.llegada.faltan(est);
-    if (f < 0) atr[oc] = true; else if (f === 0) hoy[oc] = true;
-    else if (f <= 7 && (!prox[oc] || est < prox[oc])) prox[oc] = est;
-  });
-  var ks = function(o){ return Object.keys(o).sort(function(a,b){ return pNum(b)-pNum(a); }); };
-  var lista = function(o){ var k = ks(o); return k.slice(0, 6).map(esc).join(', ') + (k.length > 6 ? '…' : ''); };
-  var it = [];
-  var item = function(txt, alerta){ it.push('<span class="ticker-item' + (alerta ? ' ti-alerta' : '') + '"><span class="ti-dot"></span>' + txt + '</span>'); };
-  var n = function(o){ return Object.keys(o).length; };
-  if (n(atr))  item('Atrasadas: <b>' + n(atr) + ' OC</b> · ' + lista(atr), true);
-  if (n(hoy))  item('Llegan hoy: <b>' + n(hoy) + ' OC</b> · ' + lista(hoy), false);
-  if (n(prox)) item('Próximos 7 días: <b>' + n(prox) + ' OC</b> · ' + Object.keys(prox).sort(function(a,b){ return prox[a] < prox[b] ? -1 : 1; })
-                 .slice(0, 6).map(function(oc){ return esc(oc) + ' (' + prox[oc].slice(8,10) + '/' + prox[oc].slice(5,7) + ')'; }).join(', '), false);
-  if (n(parc)) item('Parciales abiertas: <b>' + n(parc) + ' OC</b> · ' + lista(parc), false);
-  var sinCoa = (DATA_DISPLAY||[]).filter(faltaCoa).length;
-  if (sinCoa)  item('Sin COA: <b>' + sinCoa + '</b>', true);
-  if (sinLote) item('Sin lote: <b>' + sinLote + '</b>', true);
-  if (!it.length) item('Nada por recibir: todo al día', false);
-  var una = it.join('');
-  while (it.length < 4) { it = it.concat(it); una = it.join(''); }
-  tr.innerHTML = una + una;
-}
-
 // ── Filtros ───────────────────────────────────────────────────
 function applyFilters(){
   var buscar  = (document.getElementById('f-buscar').value  || '').toLowerCase();
@@ -1273,7 +1219,9 @@ function renderTable(){
       var orden = r[K.orden] || '—';
       var st = lineStats(r);
       var ultWho = st.entregas.length ? st.entregas[st.entregas.length-1].recibido_por : (r[K.recibido]||'');
-      html += '<tr class="'+SubatirApp.claseGrupo(FILTERED, i, ocDe).trim()+'" data-orden="'+esc(String(orden))+'">';
+      // Amarillo = llega hoy, naranja = atrasada (como en Pedidos, sistema.css)
+      var cls = (SubatirApp.claseGrupo(FILTERED, i, ocDe) + ' ' + SubatirApp.llegada.claseFila(r[K.fecha], r[K.demora], st.estado==='COMPLETA')).trim();
+      html += '<tr class="'+cls+'" data-orden="'+esc(String(orden))+'">';
       html += '<td class="orden-cell">'+esc(String(orden))+'</td>';
       html += '<td>'+fmtDate(r[K.fecha])+'</td>';
       html += '<td>'+esc(String(r[K.proveedor]||'—'))+'</td>';

@@ -53,13 +53,11 @@ async function abrir(opts = {}) {
 describe('Dashboard: stock critico', () => {
   // La tarjeta "Stock Crítico", su panel, Reposición y el aviso rojo se
   // sacaron del Dashboard el 28/11/2026 (pedido del usuario). La regla
-  // sigue en el "Stock crítico" del ticker.
-  test('el ticker cuenta lo que esta bajo el minimo, no la columna SOLICITAR', async () => {
+  // sigue en el "Críticos" de la portada Hoy (la cinta HOY se sacó de
+  // todos los módulos el 01/12/2026).
+  test('la portada cuenta lo que esta bajo el minimo, no la columna SOLICITAR', async () => {
     const p = await abrir();
-    const cinta = p.d.el('ticker-track').innerHTML;
-    assert.match(cinta, /Stock crítico: <b>1<\/b> · Botella Pet x 500 mL/, 'sólo la Botella Pet');
-    assert.doesNotMatch(cinta, /Doypack/, 'el Doypack sobra aunque diga "solicitar material"');
-    assert.match(p.d.el('hoy-stock').innerHTML, /Críticos <b>1<\/b>/, 'la portada cuenta igual');
+    assert.match(p.d.el('hoy-stock').innerHTML, /Críticos <b>1<\/b>/, 'sólo la Botella Pet, el Doypack sobra');
   });
 
   test('ya no se dibujan la tarjeta, los paneles de stock critico y reposicion ni el aviso rojo', async () => {

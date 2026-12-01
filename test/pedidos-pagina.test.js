@@ -27,6 +27,9 @@ function dom() {
 const BASE = { id: 501, n_orden: '1090', fecha: '2026-11-01', proveedor: 'Quimica SA', descripcion: 'Soda caustica',
   cantidad: 100, precio_un: 2, moneda: 'U$S', s_iva: 200, c_iva: 244, coa: 'NO APLICA', conforme: 'SI',
   lote: 'L-77', f_recepcion: '2026-11-10', f_vto: 'NO APLICA', observaciones: null, demora_dias: 5 };
+// Fecha de OC tal que fecha + demora caiga `delta` días desde hoy (fecha local)
+const fechaOC = (demora, delta) => { const h = new Date(); const d = new Date(Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()) + (delta - demora) * 86400000);
+  return d.toISOString().slice(0, 10); };
 const FILA = { __row: 501, 'N° Orden': '1090', Fecha: '2026-11-01', Proveedor: 'Quimica SA', 'Código': '',
   'Descripción': 'Soda caustica', Cantidad: 100, 'Precio un': 2, '$/U$S': 'U$S', 's/iva': 200, 'c/iva': 244,
   'F.Recepción': '2026-11-10', 'F. Vto': 'NO APLICA', Lote: 'L-77', COA: 'NO APLICA', Conforme: 'SI',
@@ -235,13 +238,19 @@ describe('pedidos.html: 2.0', () => {
     assert.match(html, /btn-quieto[^>]*>Entregas</);
   });
 
-  test('la cinta HOY muestra las atrasadas y lo que falta recibir, no eslóganes', () => {
-    const p = abrir({ filas: [pend({ __row: 1, Fecha: '2026-01-01', 'Demora días': 5 })] });
-    p.run('updateKPIs()');
-    const html = p.d.el('ticker-track').innerHTML;
-    assert.match(html, /Atrasadas: <b>1 OC<\/b> · 1090/);
-    assert.match(html, /Falta recibir: <b>U\$S 200<\/b>/);
-    assert.doesNotMatch(html, /Gestión integral/);
+  test('renglón amarillo si llega hoy, naranja si está atrasado, sin color si ya llegó', () => {
+    const p = abrir({ filas: [
+      pend({ __row: 1, 'N° Orden': '2001', Fecha: fechaOC(5, 0) }),
+      pend({ __row: 2, 'N° Orden': '2002', Fecha: fechaOC(5, -2) }),
+      pend({ __row: 3, 'N° Orden': '2003', Fecha: fechaOC(5, 4) }),
+      Object.assign({}, FILA, { __row: 4, 'N° Orden': '2004', Fecha: fechaOC(5, -2) })] });
+    p.run('FILTERED = DATA_DISPLAY.slice(); renderTable()');
+    const filas = p.d.el('tbody').innerHTML.split('<tr').slice(1);
+    const de = (oc) => filas.find((f) => f.includes('data-orden="' + oc + '"'));
+    assert.match(de('2001'), /class="[^"]*fila-hoy/);
+    assert.match(de('2002'), /class="[^"]*fila-atrasada/);
+    assert.doesNotMatch(de('2003'), /fila-(hoy|atrasada)/);
+    assert.doesNotMatch(de('2004'), /fila-(hoy|atrasada)/, 'recibida: no se pinta');
   });
 
   test('los errores de la base se explican en castellano', () => {

@@ -2502,7 +2502,16 @@
       return '<span class="pill ' + cls + '" title="' + tit + ' · estimado ' + fmt(est) + '">' + corta + '</span>';
     }
 
-    return { dias: dias, estimar: estimar, faltan: faltan, fmt: fmt, texto: texto, celda: celda };
+    //  Clase del renglón entero (01/12/2026): amarillo si llega hoy,
+    //  naranja si ya tendría que haber llegado. Lo que ya llegó completo
+    //  no se pinta (mismo criterio que `celda`). Colores en sistema.css.
+    function claseFila(fechaOC, demoraDias, llego) {
+      if (llego) return '';
+      var f = faltan(estimar(fechaOC, demoraDias));
+      return f === null ? '' : f < 0 ? 'fila-atrasada' : f === 0 ? 'fila-hoy' : '';
+    }
+
+    return { dias: dias, estimar: estimar, faltan: faltan, fmt: fmt, texto: texto, celda: celda, claseFila: claseFila };
   })();
 
   // ── Piezas de tabla compartidas (2.0, 30/11/2026) ─────────────

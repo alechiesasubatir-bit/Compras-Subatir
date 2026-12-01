@@ -156,6 +156,15 @@ describe('recepcion.html: 2.0', () => {
     assert.doesNotMatch(de('23'), /fila-(hoy|atrasada)/, 'recibida: no se pinta');
   });
 
+  test('orden inicial: atrasadas y las de hoy arriba de las parciales', () => {
+    const p = conFilas([L({ __row: 1, 'N° Orden': '30', Fecha: fechaOC(3, 5), 'Demora días': 3 }),
+      L({ __row: 2, 'N° Orden': '31', Fecha: fechaOC(3, 0), 'Demora días': 3 }),
+      L({ __row: 3, 'N° Orden': '32', Fecha: fechaOC(3, -2), 'Demora días': 3 })],
+      [{ id: 9, pedido_id: 1, cantidad: 40, fecha: '2026-11-03' }]);
+    run(p, 'FILTERED = DATA_DISPLAY.slice(); sortFiltered()');
+    assert.deepStrictEqual(Array.from(run(p, 'FILTERED.map(function(r){ return r[K.orden]; })')), ['32', '31', '30']);
+  });
+
   test('renglones de una OC agrupados, nada cortado y el mismo botón Recibir que Pedidos', () => {
     const p = conFilas([L({ __row: 1, 'N° Orden': '10' }), L({ __row: 2, 'N° Orden': '10' }),
       L({ __row: 3, 'N° Orden': '11', 'F.Recepción': '2026-11-05' })]);

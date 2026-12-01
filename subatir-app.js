@@ -2495,7 +2495,13 @@
       var corta = est.slice(8, 10) + '/' + est.slice(5, 7);
       if (llego) return '<span class="pill pill-recv" style="opacity:.45" title="Estimado ' + fmt(est) + '">' + corta + '</span>';
       var f = faltan(est);
-      var cls = f < 0 ? 'pill-late' : (f <= 3 ? 'pill-pend' : 'pill-ok');
+      //  Hoy o atrasada (01/12/2026): fecha en rojo pleno y la leyenda
+      //  debajo, acompañando el renglón pintado (claseFila).
+      if (f <= 0) {
+        return '<span class="pill pill-alarma" title="' + (f < 0 ? 'Atrasada ' + (-f) + (f === -1 ? ' día' : ' días') : 'Llega hoy') +
+          ' · estimado ' + fmt(est) + '">' + corta + '</span><span class="llegada-nota">' + (f < 0 ? 'Atrasado' : 'Llega hoy') + '</span>';
+      }
+      var cls = f <= 3 ? 'pill-pend' : 'pill-ok';
       var tit = f < 0 ? 'Atrasada ' + (-f) + (f === -1 ? ' día' : ' días')
               : f === 0 ? 'Llega hoy'
               : 'Faltan ' + f + (f === 1 ? ' día' : ' días');
@@ -2511,7 +2517,14 @@
       return f === null ? '' : f < 0 ? 'fila-atrasada' : f === 0 ? 'fila-hoy' : '';
     }
 
-    return { dias: dias, estimar: estimar, faltan: faltan, fmt: fmt, texto: texto, celda: celda, claseFila: claseFila };
+    //  Para el orden inicial de Pedidos y Recepción: 0 = atrasada,
+    //  1 = llega hoy, 2 = el resto. Las dos primeras van arriba de todo.
+    function urgencia(fechaOC, demoraDias, llego) {
+      var c = claseFila(fechaOC, demoraDias, llego);
+      return c === 'fila-atrasada' ? 0 : c === 'fila-hoy' ? 1 : 2;
+    }
+
+    return { dias: dias, estimar: estimar, faltan: faltan, fmt: fmt, texto: texto, celda: celda, claseFila: claseFila, urgencia: urgencia };
   })();
 
   // ── Piezas de tabla compartidas (2.0, 30/11/2026) ─────────────

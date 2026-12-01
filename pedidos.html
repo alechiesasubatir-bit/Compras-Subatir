@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-12-01.1519"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-01.1527"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -533,17 +533,17 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="oc-pdf.js?v=2026-12-01.1519"></script>
-<script src="compras-pdf.js?v=2026-12-01.1519"></script>
-<link rel="stylesheet" href="nav.css?v=2026-12-01.1519"/>
-<script src="supabase-config.js?v=2026-12-01.1519"></script>
-<script src="tema.js?v=2026-12-01.1519"></script>
-<script src="subatir-app.js?v=2026-12-01.1519"></script>
-<script src="recepcion-calc.js?v=2026-12-01.1519"></script>
+<script src="oc-pdf.js?v=2026-12-01.1527"></script>
+<script src="compras-pdf.js?v=2026-12-01.1527"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-01.1527"/>
+<script src="supabase-config.js?v=2026-12-01.1527"></script>
+<script src="tema.js?v=2026-12-01.1527"></script>
+<script src="subatir-app.js?v=2026-12-01.1527"></script>
+<script src="recepcion-calc.js?v=2026-12-01.1527"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-12-01.1519';
+window.APP_VER='2026-12-01.1527';
 </script>
 </head>
 <body>
@@ -559,7 +559,7 @@ window.APP_VER='2026-12-01.1519';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-12-01.1519"></script>
+  <script src="nav.js?v=2026-12-01.1527"></script>
   <div class="header-right">
     <div id="hdr-counter" style="display:none;font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--warn);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);padding:4px 10px;border-radius:20px;white-space:nowrap"></div>
     <button class="btn btn-orange" onclick="openNewModal()" style="font-size:13px;padding:8px 16px">+ Nueva OC</button>
@@ -1135,7 +1135,7 @@ var PROV_LIST_OC = [];   // lista de proveedores para el selector de OC
 var NW_MONEDA    = 'U$S';// moneda del precio actual en el modal Nueva OC
 var PICK_STATE   = [];   // productos del proveedor elegido: [{art,checked,qty,price,moneda}]
 var FILTERED     = [];   // datos filtrados para tabla
-var SORT_KEY     = 'orden';
+var SORT_KEY     = 'urgente';  // por defecto: atrasadas y las de hoy arriba, luego N° OC desc
 var SORT_DIR     = 'desc';
 var LOCAL        = JSON.parse(localStorage.getItem('subatir_local') || '{"overrides":{},"new":[],"deleted":[]}');
 var CURRENT_ROW  = null; // fila abierta en modal
@@ -1538,6 +1538,14 @@ function sortFiltered(){
   var dir = SORT_DIR === 'asc' ? 1 : -1;
   FILTERED.sort(function(a, b){
     var va, vb;
+    if (key === 'urgente'){
+      // Arriba de todo: atrasadas (la más vieja primero) y las que llegan hoy
+      var ua = SubatirApp.llegada.urgencia(a[K.fecha], a[K.demora], lineStats(a).estado==='COMPLETA');
+      var ub = SubatirApp.llegada.urgencia(b[K.fecha], b[K.demora], lineStats(b).estado==='COMPLETA');
+      if (ua !== ub) return ua - ub;
+      if (ua < 2) { var ea = estLlegadaDe(a), eb = estLlegadaDe(b); if (ea !== eb) return ea < eb ? -1 : 1; }
+      return pNum(b[K.orden]) - pNum(a[K.orden]);
+    }
     if (key === 'orden')    { va = pNum(a[K.orden]);    vb = pNum(b[K.orden]); }
     else if (key === 'fecha')     { va = a[K.fecha]||'';     vb = b[K.fecha]||''; }
     else if (key === 'proveedor') { va = a[K.proveedor]||''; vb = b[K.proveedor]||''; }

@@ -116,6 +116,13 @@ table tbody tr.fila-hoy>td:first-child{box-shadow:inset 4px 0 0 var(--fila-hoy-r
 table tbody tr.fila-atrasada>td{background:var(--fila-atr-bg);color:var(--fila-txt)}
 table tbody tr.fila-atrasada:hover>td{background:var(--fila-atr-bg-h)}
 table tbody tr.fila-atrasada>td:first-child{box-shadow:inset 4px 0 0 var(--fila-atr-raya)}
+/* La fecha de esos renglones: rojo pleno y la leyenda chica debajo
+   (SubatirApp.llegada.celda). En variables para que tema.js no aclare
+   el blanco del texto en modo claro. */
+:root{ --alarma-bg:#dc2626; --alarma-txt:#ffffff; }
+html[data-tema="claro"]{ --alarma-bg:#b91c1c; --alarma-txt:#ffffff; }
+.pill.pill-alarma{background:var(--alarma-bg);color:var(--alarma-txt);border:1px solid var(--alarma-bg);font-weight:700}
+.llegada-nota{display:block;margin-top:2px;font-size:9.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--fila-txt,var(--text))}
 
 /* Encabezados ordenables, también con teclado; la flecha la pone
    SubatirApp.marcarOrden (Stock no tenía estilo y no se veía) */

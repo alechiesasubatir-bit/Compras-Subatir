@@ -98,7 +98,7 @@ describe('Fecha estimada de llegada (LLEGADA)', () => {
   });
   test('celda: recibida se muestra apagada, atrasada en rojo', () => {
     assert.match(L.celda('2000-01-01', 5, true), /pill-recv/);
-    assert.match(L.celda('2000-01-01', 5, false), /pill-late/);
+    assert.match(L.celda('2000-01-01', 5, false), /pill-alarma[^]*llegada-nota">Atrasado</);
     assert.match(L.celda('2999-01-01', 5, false), /pill-ok/);
     assert.match(L.celda('', 5, false), /—/);
   });
@@ -115,6 +115,18 @@ describe('Renglón pintado por la llegada (claseFila)', () => {
     assert.strictEqual(L.claseFila(fechaOC(5, -1), 5, false), 'fila-atrasada');
     assert.strictEqual(L.claseFila(fechaOC(5, -30), 5, false), 'fila-atrasada');
     assert.strictEqual(L.claseFila(fechaOC(5, 1), 5, false), '');
+  });
+  test('celda: hoy y atrasada en rojo con leyenda; lo que falta, sin leyenda', () => {
+    assert.match(L.celda(fechaOC(5, 0), 5, false), /pill-alarma[^]*llegada-nota">Llega hoy</);
+    assert.match(L.celda(fechaOC(5, -1), 5, false), /pill-alarma[^]*llegada-nota">Atrasado</);
+    assert.doesNotMatch(L.celda(fechaOC(5, 2), 5, false), /pill-alarma|llegada-nota/);
+    assert.doesNotMatch(L.celda(fechaOC(5, -1), 5, true), /pill-alarma|llegada-nota/);
+  });
+  test('urgencia: atrasada 0, hoy 1, resto 2', () => {
+    assert.strictEqual(L.urgencia(fechaOC(5, -1), 5, false), 0);
+    assert.strictEqual(L.urgencia(fechaOC(5, 0), 5, false), 1);
+    assert.strictEqual(L.urgencia(fechaOC(5, 3), 5, false), 2);
+    assert.strictEqual(L.urgencia(fechaOC(5, -1), 5, true), 2);
   });
   test('lo que ya llegó completo y lo que no tiene demora no se pintan', () => {
     assert.strictEqual(L.claseFila(fechaOC(5, -3), 5, true), '');

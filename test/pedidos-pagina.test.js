@@ -253,6 +253,17 @@ describe('pedidos.html: 2.0', () => {
     assert.doesNotMatch(de('2004'), /fila-(hoy|atrasada)/, 'recibida: no se pinta');
   });
 
+  test('orden inicial: atrasadas (la más vieja primero) y las de hoy arriba, después N° OC', () => {
+    const p = abrir({ filas: [
+      pend({ __row: 1, 'N° Orden': '3009', Fecha: fechaOC(5, 6) }),
+      pend({ __row: 2, 'N° Orden': '3001', Fecha: fechaOC(5, 0) }),
+      pend({ __row: 3, 'N° Orden': '3002', Fecha: fechaOC(5, -1) }),
+      pend({ __row: 4, 'N° Orden': '3003', Fecha: fechaOC(5, -4) }),
+      Object.assign({}, FILA, { __row: 5, 'N° Orden': '3004', Fecha: fechaOC(5, -9) })] });
+    p.run('FILTERED = DATA_DISPLAY.slice(); sortFiltered()');
+    assert.deepStrictEqual(Array.from(p.run('FILTERED.map(function(r){ return r[K.orden]; })')), ['3003', '3002', '3001', '3009', '3004']);
+  });
+
   test('los errores de la base se explican en castellano', () => {
     const p = abrir();
     assert.match(p.w.errTxt('new row violates row-level security policy for table "pedidos"'), /No tenés permiso/);

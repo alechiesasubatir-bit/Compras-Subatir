@@ -273,6 +273,11 @@
     for (var i = 0; i < reglas.length; i++) {
       var r = reglas[i];
       if (r.media && /^\s*print\s*$/i.test(r.media.mediaText)) continue;   // la impresión queda como está
+      // Islas oscuras (02/12/2026): lo que sigue oscuro también en claro,
+      // como el visor 3D de Depósitos, cuya escena (piso, niebla) es oscura
+      // y no la toca este archivo. Sus reglas llevan .tema-oscuro en el
+      // selector y se dejan tal cual las escribió la página.
+      if (r.selectorText && r.selectorText.indexOf('.tema-oscuro') >= 0) continue;
       if (r.style) convertirEstilo(r.style);
       if (r.cssRules) recorrerReglas(r.cssRules);
     }

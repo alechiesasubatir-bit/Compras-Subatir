@@ -135,64 +135,123 @@
     var dash = porHref('index.html');
     var verDash = dash && can(dash.k);
 
-    // El grupo abierto es el de la página actual; en el Dashboard, el primero
+    // La pestaña encendida es la del grupo de la página actual
     var actual = null;
     grupos.forEach(function (g) {
       if (g.its.some(function (it) { return esAqui(it, aqui); })) actual = g.k;
     });
-    var abierto = actual || (grupos[0] && grupos[0].k);
-    // En el Dashboard la fila muestra el primer grupo, pero su pestaña no se
-    // enciende hasta que la persona la elige: si no, quedaban dos encendidas.
-    var elegido = !!actual;
 
     nav.className = 'sbnav agrupado';
     nav.setAttribute('aria-label', 'Módulos');
 
-    function pintar() {
-      var tabs = '';
-      if (verDash) {
-        var enDash = esAqui(dash, aqui);
-        tabs += '<a class="sbtab' + (enDash ? ' on aqui' : '') + '" href="' + dash.href + '" style="--c:27,200,255"'
-              + (enDash ? ' aria-current="page"' : '') + '><i aria-hidden="true"></i>Dashboard</a>';
-      }
-      grupos.forEach(function (g) {
-        var cls = 'sbtab' + (g.k === abierto && elegido ? ' on' : '') + (g.k === actual ? ' aqui' : '');
-        // Un grupo de un solo módulo es un acceso directo: no hay qué elegir
-        if (g.its.length === 1) {
-          var it = g.its[0];
-          tabs += '<a class="' + cls + '" href="' + it.href + '" style="--c:' + g.c + '"'
-                + ' title="' + texto(it.txt) + '"><i aria-hidden="true"></i>' + texto(g.t) + '</a>';
-        } else {
-          tabs += '<button type="button" class="' + cls + '" data-grupo="' + g.k + '" style="--c:' + g.c + '"'
-                + ' aria-expanded="' + (g.k === abierto) + '" aria-controls="sbsub"'
-                + ' title="' + texto(g.its.map(function (it) { return it.txt; }).join(' · ')) + '">'
-                + '<i aria-hidden="true"></i>' + texto(g.t) + '</button>';
-        }
-      });
-      var ga = grupos.filter(function (g) { return g.k === abierto; })[0];
-      // Un grupo de un solo módulo (Previsión Cloro, Calidad MP,
-      // Importaciones) no lleva fila: repetiría el nombre de la pestaña.
-      // Sin la fila, el encabezado recupera ese renglón.
-      var sub = ga && ga.its.length > 1
-        ? '<div class="sbsub" id="sbsub" style="--c:' + ga.c + '">'
-          + ga.its.map(function (it) { return link(it, aqui); }).join('') + '</div>'
-        : '';
-      nav.innerHTML = '<div class="sbtabs">' + tabs + '</div>' + sub;
+    // ── Submenú desplegable (02/12/2026) ──────────────────────
+    // Antes, debajo de las pestañas iba una fila fija con los módulos del
+    // grupo abierto. Ahora cada grupo de varios módulos (Compras, Stock,
+    // Gestión) despliega su lista hacia abajo al pasar el mouse, o al
+    // tocarlo en el celular. Los grupos de un módulo siguen siendo acceso
+    // directo, igual que Dashboard.
+    var tabs = '';
+    if (verDash) {
+      var enDash = esAqui(dash, aqui);
+      tabs += '<a class="sbtab' + (enDash ? ' on aqui' : '') + '" href="' + dash.href + '" style="--c:27,200,255"'
+            + (enDash ? ' aria-current="page"' : '') + '><i aria-hidden="true"></i>Dashboard</a>';
     }
-    // Tocar otra pestaña cambia la fila, sin cambiar de página
-    nav.onclick = function (e) {
-      var b = e.target.closest && e.target.closest('button[data-grupo]');
-      if (!b) return;
-      abierto = b.getAttribute('data-grupo');
-      elegido = true;
-      pintar();
-      vigilar(nav);
-      var nb = nav.querySelector('button[data-grupo="' + abierto + '"]');
-      if (nb) nb.focus();
-    };
-    pintar();
+    grupos.forEach(function (g) {
+      var cls = 'sbtab' + (g.k === actual ? ' on aqui' : '');
+      if (g.its.length === 1) {
+        var it = g.its[0];
+        tabs += '<a class="' + cls + '" href="' + it.href + '" style="--c:' + g.c + '"'
+              + (esAqui(it, aqui) ? ' aria-current="page"' : '')
+              + ' title="' + texto(it.title || it.txt) + '"><i aria-hidden="true"></i>' + texto(g.t) + '</a>';
+      } else {
+        tabs += '<div class="sbdd" style="--c:' + g.c + '">'
+              + '<button type="button" class="' + cls + '" data-grupo="' + g.k + '" style="--c:' + g.c + '"'
+              + ' aria-expanded="false" aria-haspopup="true" aria-controls="sbdrop-' + g.k + '">'
+              + '<i aria-hidden="true"></i>' + texto(g.t) + '<b class="sbcar" aria-hidden="true"></b></button>'
+              + '<div class="sbdrop" id="sbdrop-' + g.k + '"><div class="sbdrop-in">'
+              + g.its.map(function (it) { return link(it, aqui); }).join('')
+              + '</div></div></div>';
+      }
+    });
+    nav.innerHTML = '<div class="sbtabs">' + tabs + '</div>';
+    desplegables(nav);
     vigilar(nav);
   }
+
+  // ── Comportamiento de los desplegables ───────────────────────
+  // Con mouse: se abre al entrar y se cierra con una pequeña demora al
+  // salir, así cruzar el hueco entre la pestaña y la lista no la cierra.
+  // Con el dedo o el teclado: se abre al tocar/Enter y se cierra tocando
+  // afuera o con Escape.
+  var conMouse = window.matchMedia ? window.matchMedia('(hover:hover) and (pointer:fine)') : { matches: true };
+  var CELULAR = 760;   // el mismo corte que el @media de nav.css
+
+  function abrir(dd, si) {
+    if (!dd) return;
+    var nav = dd.closest('nav');
+    if (si && nav) {
+      nav.querySelectorAll('.sbdd.abierto').forEach(function (o) { if (o !== dd) abrir(o, false); });
+      ubicar(dd);
+    }
+    dd.classList.toggle('abierto', !!si);
+    var b = dd.querySelector('button');
+    if (b) b.setAttribute('aria-expanded', si ? 'true' : 'false');
+  }
+  // En el celular las pestañas son una tira que se arrastra de costado
+  // (overflow), que recortaría la lista. Ahí la lista se ubica contra el
+  // encabezado, debajo de su pestaña y sin salirse de la pantalla.
+  function ubicar(dd) {
+    var drop = dd.querySelector('.sbdrop'), hdr = dd.closest('.sbhdr');
+    if (!drop) return;
+    drop.style.left = ''; drop.style.top = '';
+    if (window.innerWidth > CELULAR || !hdr) return;
+    var b = dd.querySelector('button').getBoundingClientRect(), h = hdr.getBoundingClientRect();
+    var ancho = Math.max(drop.offsetWidth, 220);
+    var x = Math.min(b.left - h.left, h.width - ancho - 8);
+    drop.style.left = Math.max(8, x) + 'px';
+    drop.style.top = (b.bottom - h.top) + 'px';
+  }
+  function cerrarTodos(nav) {
+    (nav || document).querySelectorAll('.sbdd.abierto').forEach(function (o) { abrir(o, false); });
+  }
+
+  function desplegables(nav) {
+    nav.querySelectorAll('.sbdd').forEach(function (dd) {
+      var t = null;
+      dd.addEventListener('mouseenter', function () {
+        if (!conMouse.matches) return;
+        clearTimeout(t); abrir(dd, true);
+      });
+      dd.addEventListener('mouseleave', function () {
+        if (!conMouse.matches) return;
+        clearTimeout(t); t = setTimeout(function () { abrir(dd, false); }, 160);
+      });
+      dd.querySelector('button').addEventListener('click', function () {
+        // Con mouse ya está abierta por el hover: el clic no la cierra
+        abrir(dd, conMouse.matches ? true : !dd.classList.contains('abierto'));
+      });
+      // Al salir con Tab de la lista, se cierra
+      dd.addEventListener('focusout', function (e) {
+        if (!dd.contains(e.relatedTarget)) abrir(dd, false);
+      });
+    });
+    var tira = nav.querySelector('.sbtabs');
+    if (tira) tira.addEventListener('scroll', function () { cerrarTodos(nav); }, { passive: true });
+  }
+
+  // Una sola vez por página: tocar afuera o Escape cierran lo abierto
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.sbdd')) cerrarTodos();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var dd = document.querySelector('.sbdd.abierto');
+    if (!dd) return;
+    abrir(dd, false);
+    var b = dd.querySelector('button');
+    if (b) b.focus();
+  });
+  window.addEventListener('resize', function () { cerrarTodos(); });
 
   // Las pestañas van en el renglón del logo y del usuario, centradas
   // (pedido del 25/11/2026). nav.css las centra lo más posible: en el centro

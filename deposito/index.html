@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="../sistema.css?v=2026-12-01.1527"/>
+<link rel="stylesheet" href="../sistema.css?v=2026-12-02.0945"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 :root{ /* propios de este módulo; el resto en sistema.css */
@@ -862,6 +862,38 @@ select.cfg-inp{font-family:inherit}
   border-radius:9px;padding:7px 10px;box-shadow:0 10px 30px rgba(0,0,0,.6);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:var(--mono);
 }
+/* Visor 3D en modo claro (02/12/2026): sigue oscuro, como una pantalla
+   dentro de la página. La escena de three.js (piso, niebla, grilla) es
+   oscura y sobre el fondo claro que dejaba tema.js se veía lavada.
+   tema.js no convierte las reglas con .tema-oscuro; acá se devuelven los
+   colores del modo oscuro y los tokens que usan el HUD y el tooltip. */
+html[data-tema="claro"] .stage.tema-oscuro{
+  --text:#e2e8f0;--muted:#64748b;--muted-l:#8ea0b8;--teal-l:#1bc8ff;--orange-l:#fdba74;
+  --border:rgba(255,255,255,.07);
+  background:linear-gradient(160deg,rgba(27,200,255,.45),rgba(15,23,42,.25) 40%,rgba(249,115,22,.38));
+  box-shadow:0 22px 50px -18px rgba(15,23,42,.45);
+  color-scheme:dark;
+}
+html[data-tema="claro"] .tema-oscuro .stage-in{
+  background:radial-gradient(130% 100% at 50% 0%,#16202f 0%,#080b12 70%);
+}
+html[data-tema="claro"] .tema-oscuro .stage-in::after{
+  background:radial-gradient(120% 95% at 50% 42%,transparent 45%,rgba(0,0,0,.55) 100%);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55);
+}
+html[data-tema="claro"] .tema-oscuro .cnr{border-color:rgba(27,200,255,.55)}
+html[data-tema="claro"] .tema-oscuro .cnr.bl,
+html[data-tema="claro"] .tema-oscuro .cnr.br{border-color:rgba(249,115,22,.5)}
+html[data-tema="claro"] .tema-oscuro .hud .chip{
+  color:#8ea0b8;background:rgba(7,9,15,.72);border-color:rgba(255,255,255,.07);
+}
+html[data-tema="claro"] .tema-oscuro .hud .chip b{color:#1bc8ff}
+html[data-tema="claro"] .tema-oscuro .hud .chip.k,
+html[data-tema="claro"] .tema-oscuro .hud .chip.k b{color:#fdba74}
+html[data-tema="claro"] .tema-oscuro #rack3d-tip{
+  background:rgba(7,9,15,.94);border-color:rgba(27,200,255,.45)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);color:#e2e8f0!important;
+}
 /* Pie de ayuda del visor */
 .stage-help{font-size:12px;color:var(--muted-l);margin-top:12px;line-height:1.7}
 .stage-help kbd{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:6px;
@@ -951,11 +983,11 @@ select.cfg-inp{font-family:inherit}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<link rel="stylesheet" href="../traslados.css?v=2026-12-01.1527"/>
-<link rel="stylesheet" href="nav.css?v=2026-12-01.1527"/>
-<script src="../supabase-config.js?v=2026-12-01.1527"></script>
-<script src="deposito-app.js?v=2026-12-01.1527"></script>
-<script src="../traslados.js?v=2026-12-01.1527"></script>
+<link rel="stylesheet" href="../traslados.css?v=2026-12-02.0945"/>
+<link rel="stylesheet" href="nav.css?v=2026-12-02.0945"/>
+<script src="../supabase-config.js?v=2026-12-02.0945"></script>
+<script src="deposito-app.js?v=2026-12-02.0945"></script>
+<script src="../traslados.js?v=2026-12-02.0945"></script>
 <script>
 // ── Versión de la app ────────────────────────────────────────
 //  Toda la app vive dentro de este HTML, así que versionar los
@@ -964,13 +996,13 @@ select.cfg-inp{font-family:inherit}
 //  caché, y si hay una versión nueva la pestaña se recarga sola.
 //  Hace falta porque los operarios dejan la pestaña abierta todo
 //  el día y nunca llegarían a ver un deploy.
-window.APP_VER='2026-12-01.1527';
+window.APP_VER='2026-12-02.0945';
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tema.js?v=2026-12-01.1527"></script>
+<script src="../tema.js?v=2026-12-02.0945"></script>
 </head>
 <body>
 
@@ -987,7 +1019,7 @@ window.APP_VER='2026-12-01.1527';
   </a>
   <!-- El menú lo arma nav.js, que además sigue la sección a la vista -->
   <nav></nav>
-  <script src="nav.js?v=2026-12-01.1527"></script>
+  <script src="nav.js?v=2026-12-02.0945"></script>
   <div class="header-right">
     <span id="last-update" style="font-size:11px;color:var(--muted)">—</span>
     <button class="btn btn-ghost btn-sm" id="btn-liviano" onclick="toggleLiviano()"
@@ -1155,7 +1187,7 @@ window.APP_VER='2026-12-01.1527';
 
     <div id="tray-wrap" style="margin-bottom:14px;border-radius:12px;transition:background .15s,outline-color .15s"></div>
 
-    <div class="stage">
+    <div class="stage tema-oscuro">
       <div class="stage-in" id="rack3d-wrap">
         <canvas id="rack3d" role="img" aria-label="Vista 3D interactiva de las estanterías del depósito. La Vista 2D ofrece la misma información en una grilla operable por teclado." style="display:block;width:100%;height:100%;touch-action:none"></canvas>
         <div class="hud" id="rack3d-badge"></div>

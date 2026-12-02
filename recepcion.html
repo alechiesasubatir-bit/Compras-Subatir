@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-12-01.1527"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-02.0945"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -326,16 +326,6 @@ tbody td{padding:7px 8px;white-space:nowrap;vertical-align:middle}
 }
 .icon-btn.btn-edit:hover{background:rgba(249,115,22,.32);transform:translateY(-1px)}
 
-/* ═══ RESUMEN POR PROVEEDOR ══════════════════════════════════ */
-.prov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.prov-card{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.03);
-  border:1px solid var(--border);}
-.prov-name{font-size:13px;font-weight:700;margin-bottom:6px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prov-stats{display:flex;gap:14px;flex-wrap:wrap}
-.prov-stat{font-size:11px;color:var(--muted)}
-.prov-stat strong{display:block;font-size:15px;font-weight:700;color:var(--text)}
-
 /* ═══ MODAL ══════════════════════════════════════════════════ */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);
   backdrop-filter:blur(4px);z-index:500;display:none;
@@ -486,15 +476,15 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<link rel="stylesheet" href="nav.css?v=2026-12-01.1527"/>
-<script src="supabase-config.js?v=2026-12-01.1527"></script>
-<script src="tema.js?v=2026-12-01.1527"></script>
-<script src="subatir-app.js?v=2026-12-01.1527"></script>
-<script src="recepcion-calc.js?v=2026-12-01.1527"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-02.0945"/>
+<script src="supabase-config.js?v=2026-12-02.0945"></script>
+<script src="tema.js?v=2026-12-02.0945"></script>
+<script src="subatir-app.js?v=2026-12-02.0945"></script>
+<script src="recepcion-calc.js?v=2026-12-02.0945"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-12-01.1527';
+window.APP_VER='2026-12-02.0945';
 </script>
 </head>
 <body>
@@ -510,7 +500,7 @@ window.APP_VER='2026-12-01.1527';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-12-01.1527"></script>
+  <script src="nav.js?v=2026-12-02.0945"></script>
   <div class="header-right">
     <!-- Quién opera, en cuentas compartidas. Lo pinta SubatirApp.operador -->
     <span id="oper-chip"></span>
@@ -620,17 +610,6 @@ window.APP_VER='2026-12-01.1527';
           <tr class="empty-row"><td colspan="13">Cargando datos…</td></tr>
         </tbody>
       </table>
-    </div>
-  </div>
-
-  <!-- Resumen por proveedor -->
-  <div class="card" style="padding:20px">
-    <div class="section-title">
-      <h2>🏭 <span>Resumen por Proveedor</span></h2>
-      <span class="badge badge-info" id="prov-count">—</span>
-    </div>
-    <div class="prov-grid" id="prov-grid">
-      <div style="color:var(--muted);font-size:13px">Cargando…</div>
     </div>
   </div>
 
@@ -983,7 +962,6 @@ function applyLocalOverrides(){
 // ── Render all ────────────────────────────────────────────────
 function renderAll(){
   applyFilters();
-  renderProveedores();
   populateProveedorFilter();
   updateKPIs();
   updateSyncUI();
@@ -1703,34 +1681,6 @@ function pdfChecklistActual(){
   d.recibido_por=whoName();
   d.items=SubatirApp.PL06.read();
   SubatirApp.PL06.pdf(d, toast);
-}
-
-// ── Resumen por proveedor ─────────────────────────────────────
-function renderProveedores(){
-  var map = {};
-  DATA_DISPLAY.forEach(function(r){
-    var p = String(r[K.proveedor]||'Desconocido');
-    if (!map[p]) map[p] = {total:0, porRecibir:0, ultima:''};
-    map[p].total++;
-    var est = lineStats(r).estado;
-    if (est==='PENDIENTE' || est==='PARCIAL') map[p].porRecibir++;
-    var f = r[K.fecha]||'';
-    if (f > map[p].ultima) map[p].ultima = f;
-  });
-  var sorted = Object.keys(map).sort(function(a,b){ return map[b].porRecibir - map[a].porRecibir || map[b].total - map[a].total; });
-  var html = '';
-  sorted.forEach(function(p){
-    var m = map[p];
-    html += '<div class="prov-card">'
-          + '<div class="prov-name" title="'+esc(p)+'">'+esc(p)+'</div>'
-          + '<div class="prov-stats">'
-          + '<div class="prov-stat"><strong>'+m.total+'</strong>productos</div>'
-          + '<div class="prov-stat"><strong style="color:var(--warn)">'+m.porRecibir+'</strong>por recibir</div>'
-          + '<div class="prov-stat"><strong style="font-size:12px">'+fmtDate(m.ultima)+'</strong>última OC</div>'
-          + '</div></div>';
-  });
-  document.getElementById('prov-grid').innerHTML = html || '<div style="color:var(--muted)">Sin datos.</div>';
-  setText('prov-count', sorted.length + ' proveedores');
 }
 
 // ── Populate filtro de proveedor ──────────────────────────────

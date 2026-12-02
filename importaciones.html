@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Importaciones — Subatir / Prolimpio</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-12-01.1527"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-02.0945"/>
 <style>
 /* Mismos tokens que mp-importacion.html: las dos páginas son un módulo */
 /* Tokens: sistema.css */
@@ -89,6 +89,17 @@ select option{background:#0c1119;color:#e2e8f0}
   text-transform:uppercase;color:var(--muted)}
 .sec-t h2{font-family:var(--display);font-size:15.5px;font-weight:800;letter-spacing:-.2px}
 .sec-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec-ico.or{background:rgba(249,115,22,.13);border-color:rgba(249,115,22,.28)}
+
+/* ── Gráfico "Lo que más hay que pedir" (mismo que MERO AR) ── */
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar-r{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center}
+.bar-n{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-n .bar-g{font-size:10px;color:var(--muted);margin-left:6px}
+.bar-t{height:9px;border-radius:5px;background:rgba(255,255,255,.05);overflow:hidden;margin-top:4px}
+.bar-f{height:100%;border-radius:5px}
+.bar-v{font-family:var(--mono);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.chart-note{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}
 
 /* ── Parámetros ───────────────────────────────────────────── */
 .pars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:11px}
@@ -267,15 +278,15 @@ details.xl-ign div{max-height:140px;overflow:auto;margin-top:6px;line-height:1.6
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-12-01.1527"/>
-<link rel="stylesheet" href="importaciones.css?v=2026-12-01.1527"/>
-<script src="supabase-config.js?v=2026-12-01.1527"></script>
-<script src="tema.js?v=2026-12-01.1527"></script>
-<script src="subatir-app.js?v=2026-12-01.1527"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-02.0945"/>
+<link rel="stylesheet" href="importaciones.css?v=2026-12-02.0945"/>
+<script src="supabase-config.js?v=2026-12-02.0945"></script>
+<script src="tema.js?v=2026-12-02.0945"></script>
+<script src="subatir-app.js?v=2026-12-02.0945"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-12-01.1527';
+window.APP_VER='2026-12-02.0945';
 </script>
 </head>
 <body>
@@ -286,7 +297,7 @@ window.APP_VER='2026-12-01.1527';
     <div><h1>Subatir</h1><p id="hdr-sub">Importaciones</p></div>
   </a>
   <nav></nav>
-  <script src="nav.js?v=2026-12-01.1527"></script>
+  <script src="nav.js?v=2026-12-02.0945"></script>
   <div class="hdr-r">
   </div>
 </header>
@@ -301,7 +312,7 @@ window.APP_VER='2026-12-01.1527';
     window.LINEA = (new URLSearchParams(location.search).get('linea') || 'Subatir');
     document.getElementById('imp-tabs').setAttribute('data-on', window.LINEA);
   </script>
-  <script src="importaciones-tabs.js?v=2026-12-01.1527"></script>
+  <script src="importaciones-tabs.js?v=2026-12-02.0945"></script>
 
   <!-- ══ Contexto: corrida ══════════════════════════════════ -->
   <div class="card ctx">
@@ -405,6 +416,25 @@ window.APP_VER='2026-12-01.1527';
     </div>
   </div>
 
+  <!-- ══ Lo que más hay que pedir (02/12/2026, igual que MERO AR) ══ -->
+  <div class="card sec">
+    <div class="sec-h">
+      <div class="sec-t">
+        <div class="sec-ico or">▤</div>
+        <div><h2>Lo que más hay que pedir</h2></div>
+      </div>
+      <div class="sec-tools">
+        <select class="inp" id="f-bar" onchange="pintarBarras()" aria-label="Qué mostrar en el gráfico"
+                style="font-size:12px;padding:5px 9px;min-height:32px">
+          <option value="pedido">Pedido calculado (unidades)</option>
+          <option value="confirmada">Compra confirmada (unidades)</option>
+          <option value="cobertura">Semanas de stock que quedan</option>
+        </select>
+      </div>
+    </div>
+    <div id="barras"></div>
+  </div>
+
 </main>
 
 <!-- ══ MODAL: nueva corrida ═══════════════════════════════ -->
@@ -474,9 +504,9 @@ window.APP_VER='2026-12-01.1527';
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-<script src="importaciones-calc.js?v=2026-12-01.1527"></script>
-<script src="xlsx-lite.js?v=2026-12-01.1527"></script>
-<script src="importaciones-export.js?v=2026-12-01.1527"></script>
+<script src="importaciones-calc.js?v=2026-12-02.0945"></script>
+<script src="xlsx-lite.js?v=2026-12-02.0945"></script>
+<script src="importaciones-export.js?v=2026-12-02.0945"></script>
 <script>
 // ══════════════════════════════════════════════════════════════
 //  IMPORTACIONES · artículos de Depósitos (Subatir Consumo, y
@@ -807,6 +837,63 @@ function pintarKPIs(){
   document.getElementById('kpis').innerHTML=datosKPIs().map(function(k){
     return kpi(k.cls, k.l, esc(k.v)+(k.u?' <small>'+k.u+'</small>':''), k.color, k.s);
   }).join('');
+  // El gráfico cambia con lo mismo que los KPIs (corrida, cargas, tildes)
+  pintarBarras();
+}
+
+// ══ GRÁFICO: lo que más hay que pedir ═════════════════════════
+// Copiado del de MERO AR (02/12/2026). Acá todo va en unidades, así que
+// no hace falta separar kg de unidades. Toma los artículos tildados de
+// la corrida, sin mirar el buscador ni el filtro de la tabla.
+var EST_COL={quiebre:'#ef4444', urgente:'#ef4444', pedir:'#f97316', ok:'#22c55e', sin:'#64748b', excl:'#64748b'};
+function pintarBarras(){
+  var host=document.getElementById('barras'), sel=document.getElementById('f-bar');
+  if(!host || !sel) return;
+  if(!PAR || !CUR_CORR){ host.innerHTML='<div class="empty">Todavía no hay una corrida.</div>'; return; }
+  var modo=sel.value, p=parEfectivos();
+  var fs=filas().filter(function(f){ return f.incl; });
+  if(!fs.length){ host.innerHTML='<div class="empty">Todavía no hay datos en esta corrida.</div>'; return; }
+
+  var val, fmt, col, nota, asc=false;
+  if(modo==='pedido'){
+    val=function(f){ return f.c.pedido; }; fmt=function(v){ return n0(v)+' u'; };
+    col=function(f){ return EST_COL[f.c.estado]; };
+    nota='Hasta 12 artículos, los de más unidades en este pedido (cajas completas). '
+        +'Rojo: urgentes o en quiebre; naranja: pedir en esta importación.';
+  } else if(modo==='confirmada'){
+    val=function(f){ return num(f.d.compra_confirmada); }; fmt=function(v){ return n0(v)+' u'; };
+    col=function(){ return '#22c55e'; };
+    nota='Lo que finalmente se decidió pedir de cada uno.';
+  } else {
+    val=function(f){ return f.c.cobertura; };
+    fmt=function(v){ return v>=999?'—':(v<=0?'QUIEBRE':n0(v)+' sem'); };
+    var lt=num(p.semanas_leadtime), seg=num(p.semanas_seguridad);
+    col=function(f){ return f.c.quiebre || f.c.margen<0 ? '#ef4444'
+      : (f.c.cobertura<lt+seg+num(p.meses_cobertura)*4.333 ? '#f97316' : '#22c55e'); };
+    nota='Cuántas semanas aguanta lo que hay y lo que viene, al ritmo proyectado. En rojo, los que están '
+        +'en quiebre o no llegan al arribo de la importación ('+n0(lt)+' semanas de viaje + '+n0(seg)+' de seguridad).';
+    asc=true;
+    // Sin consumo no hay ritmo: no tiene sentido ordenarlos por cobertura
+    fs=fs.filter(function(f){ return f.c.estado!=='sin'; });
+  }
+  fs.sort(function(a,b){ return asc ? val(a)-val(b) : val(b)-val(a); });
+  fs=fs.filter(function(f){ return asc ? true : val(f)>0; }).slice(0,12);
+  if(!fs.length){ host.innerHTML='<div class="empty">'+(modo==='confirmada'
+    ? 'Todavía no se cargó la compra confirmada en esta corrida.' : 'Nada para mostrar con este criterio.')+'</div>'; return; }
+  // En cobertura la escala se corta a 26 semanas, como en MERO AR: uno con
+  // dos años de stock aplastaría a los cortos, que son los que importan.
+  var TOPE=26;
+  var max=Math.max.apply(null, fs.map(function(f){ return Math.min(val(f), asc?TOPE:Infinity); })) || 1;
+
+  host.innerHTML='<div class="bars">'+fs.map(function(f){
+    var v=val(f), w=Math.max(2, Math.min(100, (Math.min(v, asc?TOPE:v)/max)*100));
+    // En Subatir (Consumo y Venta) se aclara de qué bloque es cada uno
+    var g=LIN.grupos && grupoDe(f.art) ? '<span class="bar-g">'+esc(grupoDe(f.art))+'</span>' : '';
+    return '<div class="bar-r"><div style="min-width:0">'
+      +'<div class="bar-n" title="'+esc(f.art.descripcion)+'">'+esc(f.art.descripcion)+g+'</div>'
+      +'<div class="bar-t"><div class="bar-f" style="width:'+w+'%;background:'+col(f)+'"></div></div></div>'
+      +'<div class="bar-v" style="color:'+col(f)+'">'+fmt(v)+'</div></div>';
+  }).join('')+'</div><div class="chart-note">'+esc(nota)+'</div>';
 }
 function datosKPIs(){
   var fs=filas().filter(function(f){ return f.incl; }), uds=0, cajas=0, aPedir=0, quie=0, urg=0, conf=0, hayConf=false, prox=null, proxArt=null;

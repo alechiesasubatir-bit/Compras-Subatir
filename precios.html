@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="sistema.css?v=2026-12-02.0957"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-02.1412"/>
 <style>
 /* ═══ DESIGN SYSTEM — idéntico a index.html ══════════════════ */
 /* Tokens: sistema.css */
@@ -101,10 +101,15 @@ nav{display:flex;gap:3px;flex-wrap:wrap}
   border-radius:9px;background:var(--orange);color:#fff;font-size:9px;font-weight:800;
   font-family:var(--mono);display:none;align-items:center;justify-content:center;line-height:16px}
 .sync-badge.visible{display:flex}
-.row-edit{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted-l);
-  width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:12px;line-height:1;
-  display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
-.row-edit:hover{color:var(--orange);border-color:rgba(249,115,22,.4);background:rgba(249,115,22,.1)}
+.row-edit,button.row-edit.btn-quieto{
+  background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.35);color:var(--orange);
+  height:24px;padding:0 10px;border-radius:6px;cursor:pointer;
+  font-size:10.5px;font-weight:700;line-height:1;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .15s,border-color .15s,color .15s}
+/* El botón dice "Editar": antes medía 24×24 (era un ícono) y el texto
+   se salía; btn-quieto además lo dejaba sin color (02/12/2026). */
+.row-edit:hover,button.row-edit.btn-quieto:hover{color:var(--orange);border-color:rgba(249,115,22,.6);background:rgba(249,115,22,.22);transform:none}
 .ovl{position:fixed;inset:0;z-index:500;background:rgba(4,6,11,.72);backdrop-filter:blur(6px);
   display:none;align-items:center;justify-content:center;padding:18px}
 .ovl.open{display:flex}
@@ -357,14 +362,14 @@ select option,select optgroup{background:#0c1119;color:#e2e8f0}
 select option:checked,select option:hover{background:#14212f;color:#fff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-12-02.0957"/>
-<script src="supabase-config.js?v=2026-12-02.0957"></script>
-<script src="tema.js?v=2026-12-02.0957"></script>
-<script src="subatir-app.js?v=2026-12-02.0957"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-02.1412"/>
+<script src="supabase-config.js?v=2026-12-02.1412"></script>
+<script src="tema.js?v=2026-12-02.1412"></script>
+<script src="subatir-app.js?v=2026-12-02.1412"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-12-02.0957';
+window.APP_VER='2026-12-02.1412';
 </script>
 </head>
 <body>
@@ -380,7 +385,7 @@ window.APP_VER='2026-12-02.0957';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-12-02.0957"></script>
+  <script src="nav.js?v=2026-12-02.1412"></script>
   <div class="hdr-r">
     <button class="btn btn-ghost btn-sm" onclick="exportCSV()" id="btn-csv" style="display:none">⬇ CSV</button>
     <button class="btn btn-orange btn-sm" onclick="openNew()" id="btn-new">＋ Nuevo precio</button>

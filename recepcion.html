@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-12-02.0957"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-02.1412"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -150,6 +150,8 @@ nav{display:flex;gap:3px;flex-wrap:wrap}
 
 /* ═══ TABLE ══════════════════════════════════════════════════ */
 .table-wrap{overflow-x:auto;overflow-y:auto;max-height:540px}
+/* El alto real lo pone ajustarAltoTabla(): la tabla llega hasta el pie
+   de la pantalla (02/12/2026, como en Pedidos). 540px es el piso. */
 table{width:100%;border-collapse:collapse;font-size:12px}
 thead{position:sticky;top:0;z-index:10}
 thead th{padding:9px 11px;text-align:left;white-space:nowrap;
@@ -461,6 +463,7 @@ label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.4px;text
   .kpi-val,.money-cell,.orden-cell{color:#000!important}
   .muted-cell{color:#555!important}
   .cod-cell{color:#000!important}
+  .table-wrap{max-height:none!important;overflow:visible!important}
 }
 
 /* ═══ DESPLEGABLES OSCUROS ═══════════════════════════════════
@@ -476,15 +479,15 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<link rel="stylesheet" href="nav.css?v=2026-12-02.0957"/>
-<script src="supabase-config.js?v=2026-12-02.0957"></script>
-<script src="tema.js?v=2026-12-02.0957"></script>
-<script src="subatir-app.js?v=2026-12-02.0957"></script>
-<script src="recepcion-calc.js?v=2026-12-02.0957"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-02.1412"/>
+<script src="supabase-config.js?v=2026-12-02.1412"></script>
+<script src="tema.js?v=2026-12-02.1412"></script>
+<script src="subatir-app.js?v=2026-12-02.1412"></script>
+<script src="recepcion-calc.js?v=2026-12-02.1412"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-12-02.0957';
+window.APP_VER='2026-12-02.1412';
 </script>
 </head>
 <body>
@@ -500,7 +503,7 @@ window.APP_VER='2026-12-02.0957';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-12-02.0957"></script>
+  <script src="nav.js?v=2026-12-02.1412"></script>
   <div class="header-right">
     <!-- Quién opera, en cuentas compartidas. Lo pinta SubatirApp.operador -->
     <span id="oper-chip"></span>
@@ -965,7 +968,21 @@ function renderAll(){
   populateProveedorFilter();
   updateKPIs();
   updateSyncUI();
+  ajustarAltoTabla();
 }
+
+// La tabla ocupa todo el alto de la ventana debajo del encabezado (que
+// queda fijo): al bajar hasta ella llega al pie de la pantalla. En el
+// celular queda el alto fijo del CSS.
+function ajustarAltoTabla(){
+  var w=document.querySelector('.table-wrap'); if(!w) return;
+  if(window.innerWidth<=760){ w.style.maxHeight=''; return; }
+  var hd=document.querySelector('header');
+  var h=window.innerHeight-(hd?hd.offsetHeight:0)-20-20;   // separación + padding de la tarjeta
+  w.style.maxHeight=Math.max(540,Math.floor(h))+'px';
+}
+window.addEventListener('resize',function(){ clearTimeout(ajustarAltoTabla._t); ajustarAltoTabla._t=setTimeout(ajustarAltoTabla,120); });
+window.addEventListener('load',ajustarAltoTabla);
 
 // ── Mapa moneda desde PRECIOS ──────────────────────────────────
 function normQ(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toUpperCase(); }

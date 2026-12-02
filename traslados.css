@@ -51,12 +51,20 @@
   .tr-c-ruta{grid-column:3}
   .tr-c-qui{grid-column:3 / span 2}
 }
+/* Celular (02/12/2026): cada traslado en UN renglón que se desliza de
+   costado. Antes cada dato iba en su propio renglón y, apretado al lado
+   del rótulo "Traslados", el panel se estiraba hacia abajo. Con
+   traslados, el panel pasa a todo el ancho debajo del rótulo; sin
+   ninguno, "Sin traslados en curso." sigue en la misma línea. */
 @media (max-width:640px){
-  .tr-row{grid-template-columns:1fr auto}
-  .tr-c-av{grid-column:1}
-  .tr-c-id{grid-column:2;text-align:right}
-  .tr-c-art,.tr-c-ruta,.tr-c-qui{grid-column:1 / span 2}
-  .tr-c-cant{grid-column:1 / span 2;flex-direction:row;gap:8px;align-items:baseline}
+  #tr-panel{flex:1 1 150px !important}
+  #tr-panel:has(.tr-lista){flex-basis:100% !important}
+  .tr-lista{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:thin}
+  .tr-grupo{min-width:max-content}
+  .tr-row{grid-template-columns:auto auto minmax(170px,230px) auto auto minmax(120px,190px);column-gap:12px}
+  .tr-c-av,.tr-c-id,.tr-c-art,.tr-c-cant,.tr-c-ruta,.tr-c-qui{grid-column:auto}
+  .tr-c-ruta{white-space:nowrap}
+  .tr-gtit{position:sticky;left:0;width:max-content}
 }
 
 /* ── Avance: 4 puntitos con la línea que los une ──────────── */

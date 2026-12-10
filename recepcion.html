@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-12-02.1412"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-10.1603"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -479,15 +479,15 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<link rel="stylesheet" href="nav.css?v=2026-12-02.1412"/>
-<script src="supabase-config.js?v=2026-12-02.1412"></script>
-<script src="tema.js?v=2026-12-02.1412"></script>
-<script src="subatir-app.js?v=2026-12-02.1412"></script>
-<script src="recepcion-calc.js?v=2026-12-02.1412"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-10.1603"/>
+<script src="supabase-config.js?v=2026-12-10.1603"></script>
+<script src="tema.js?v=2026-12-10.1603"></script>
+<script src="subatir-app.js?v=2026-12-10.1603"></script>
+<script src="recepcion-calc.js?v=2026-12-10.1603"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-12-02.1412';
+window.APP_VER='2026-12-10.1603';
 </script>
 </head>
 <body>
@@ -503,7 +503,7 @@ window.APP_VER='2026-12-02.1412';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-12-02.1412"></script>
+  <script src="nav.js?v=2026-12-10.1603"></script>
   <div class="header-right">
     <!-- Quién opera, en cuentas compartidas. Lo pinta SubatirApp.operador -->
     <span id="oper-chip"></span>
@@ -1737,6 +1737,7 @@ function normP(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').
 
 function buildOCCatalog(){
   PROV_PRODS={}; PROD_PROVS={}; PROV_CONTACT={};
+  var ctt=[];   // empresas del maestro de proveedores
   // Columnas de la tabla de precios
   if(RAW_PREC.length){
     var pkk=Object.keys(RAW_PREC[0]);
@@ -1767,6 +1768,7 @@ function buildOCCatalog(){
     var CR=fk(ck,['RUT','Rut','rut','RUC','R.U.T.','R.U.T']);
     RAW_CTT.forEach(function(r){
       var emp=String(r[CE]||'').trim(); if(!emp) return;
+      ctt.push(emp);
       PROV_CONTACT[normP(emp)]={
         contacto:String(r[CN]||'').trim(), cel:String(r[CC]||'').trim(),
         email:String(r[CM]||'').trim(), tel:String(r[CT]||'').trim(), pago:String(r[CP]||'').trim(),
@@ -1774,10 +1776,15 @@ function buildOCCatalog(){
       };
     });
   }
-  // Lista de proveedores: los que tienen precios + los que aparecen en OC
-  var set={};
-  Object.keys(PROV_PRODS).forEach(function(p){ set[p]=1; });
-  (DATA_DISPLAY||[]).forEach(function(r){ var p=String(r[K.proveedor]||'').trim(); if(p) set[p]=1; });
+  // Lista de proveedores: los que tienen precios + los que aparecen en OC +
+  // los del maestro (un proveedor recién dado de alta todavía no tiene precios
+  // ni órdenes). Se deduplica sin mayúsculas/tildes y gana la grafía de Precios,
+  // que es la clave de PROV_PRODS.
+  var set={}, vistos={};
+  var sumar=function(p){ p=String(p||'').trim(); if(!p) return; var k=normP(p); if(vistos[k]) return; vistos[k]=1; set[p]=1; };
+  Object.keys(PROV_PRODS).forEach(sumar);
+  (DATA_DISPLAY||[]).forEach(function(r){ sumar(r[K.proveedor]); });
+  ctt.forEach(sumar);
   PROV_LIST_OC=Object.keys(set).sort(function(a,b){return a.localeCompare(b);});
   populateNewProvSelect();
   populateProdDatalist(null);

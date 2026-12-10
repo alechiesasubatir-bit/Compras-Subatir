@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-12-10.1603"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-10.1612"/>
 <style>
 /* ═══ DESIGN SYSTEM ═══════════════════════════════════════════ */
 /* Tokens: sistema.css */
@@ -527,17 +527,17 @@ select option:checked,select option:hover{background:#14212f;color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="oc-pdf.js?v=2026-12-10.1603"></script>
-<script src="compras-pdf.js?v=2026-12-10.1603"></script>
-<link rel="stylesheet" href="nav.css?v=2026-12-10.1603"/>
-<script src="supabase-config.js?v=2026-12-10.1603"></script>
-<script src="tema.js?v=2026-12-10.1603"></script>
-<script src="subatir-app.js?v=2026-12-10.1603"></script>
-<script src="recepcion-calc.js?v=2026-12-10.1603"></script>
+<script src="oc-pdf.js?v=2026-12-10.1612"></script>
+<script src="compras-pdf.js?v=2026-12-10.1612"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-10.1612"/>
+<script src="supabase-config.js?v=2026-12-10.1612"></script>
+<script src="tema.js?v=2026-12-10.1612"></script>
+<script src="subatir-app.js?v=2026-12-10.1612"></script>
+<script src="recepcion-calc.js?v=2026-12-10.1612"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-12-10.1603';
+window.APP_VER='2026-12-10.1612';
 </script>
 </head>
 <body>
@@ -553,7 +553,7 @@ window.APP_VER='2026-12-10.1603';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en las 9 páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-12-10.1603"></script>
+  <script src="nav.js?v=2026-12-10.1612"></script>
   <div class="header-right">
     <div id="hdr-counter" style="display:none;font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--warn);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);padding:4px 10px;border-radius:20px;white-space:nowrap"></div>
     <button class="btn btn-orange" onclick="openNewModal()" style="font-size:13px;padding:8px 16px">+ Nueva OC</button>
@@ -966,7 +966,7 @@ window.APP_VER='2026-12-10.1603';
 
         <!-- PICKER multi-producto: aparece al elegir proveedor -->
         <div class="form-group span2" id="nw-picker" style="display:none">
-          <label>Productos del proveedor — tildá los que querés agregar</label>
+          <label>Productos de la orden — tildá los que van (los agregados a mano aparecen acá)</label>
           <input type="text" class="form-input" id="nw-pick-search" placeholder="🔍 Filtrar productos…" autocomplete="off" oninput="renderProdPicker()" style="margin-bottom:8px"/>
           <div class="pick-head"><span></span><span>Producto</span><span>Cantidad</span><span>Precio unit.</span></div>
           <div class="pick-list" id="nw-pick-list"></div>
@@ -989,6 +989,12 @@ window.APP_VER='2026-12-10.1603';
         <div class="form-group">
           <label id="nw-precio-label">Precio Unitario USD s/IVA *</label>
           <input type="number" class="form-input" id="nw-precio" min="0" step="any" placeholder="0" oninput="calcIVA()"/>
+        </div>
+        <!-- Pasa la línea escrita a la lista de arriba y deja el renglón libre
+             para el siguiente: sin esto un proveedor sin precios cargados
+             (p. ej. recién dado de alta) sólo admitía un artículo por orden. -->
+        <div class="form-group span2" style="margin-top:-4px">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="agregarLineaManual()" style="align-self:flex-start">+ Agregar a la orden y cargar otro producto</button>
         </div>
         <div class="form-group span2">
           <label>IVA de la orden</label>
@@ -2102,6 +2108,27 @@ function onPickPrice(inp){ var it=PICK_STATE[+inp.dataset.idx]; if(it){ it.price
 function clearPicker(){
   PICK_STATE.forEach(function(it){ it.checked=false; });
   renderProdPicker(); calcIVA();
+}
+
+// Línea escrita a mano → entra tildada a la lista de arriba (PICK_STATE),
+// así se suma igual que las del catálogo y el renglón queda libre.
+function agregarLineaManual(){
+  var desc=document.getElementById('nw-desc').value.trim();
+  var cant=parseFloat(document.getElementById('nw-cantidad').value)||0;
+  var prec=parseFloat(document.getElementById('nw-precio').value)||0;
+  if(!desc || !(cant>0) || !(prec>0)){ toast('Completá producto, cantidad y precio antes de agregarlo.','err'); return; }
+  var it=PICK_STATE.filter(function(x){ return normP(x.art)===normP(desc); })[0];
+  if(it){ it.checked=true; it.qty=cant; it.price=prec; it.moneda=NW_MONEDA; }
+  else PICK_STATE.push({art:desc, checked:true, qty:cant, price:prec, moneda:NW_MONEDA, manual:true});
+  document.getElementById('nw-desc').value='';
+  document.getElementById('nw-cantidad').value='';
+  document.getElementById('nw-precio').value='';
+  showOCHint('');
+  document.getElementById('nw-picker').style.display='block';
+  var dl=document.getElementById('nw-desc-label'); if(dl) dl.textContent='Agregar otro producto (opcional)';
+  document.getElementById('nw-pick-search').value='';
+  renderProdPicker(); calcIVA();
+  document.getElementById('nw-desc').focus();
 }
 
 function pickedItems(){

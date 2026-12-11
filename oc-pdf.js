@@ -65,6 +65,14 @@ window.OCPdf = (function(){
     return 0.22;
   }
 
+  // Neto de un renglon. Pedidos Varios deja cargar precios CON IVA
+  // (ivaIncluido): ahi el papel lo desarma, porque sumarle el IVA de nuevo
+  // inflaba el total (V-014 de Pike Store salio 22% arriba).
+  function netoUnit(l){
+    var p=parseFloat(l && l.prec)||0;
+    return (l && l.ivaIncluido) ? p/(1+tasaIva(l)) : p;
+  }
+
   function fmtDate(d){
     if (!d || d==='' || d==='0000-00-00') return '—';
     var p = String(d).split('-');
@@ -207,7 +215,7 @@ window.OCPdf = (function(){
       colStyles={0:{cellWidth:70}, 1:{halign:'center', fontStyle:'bold'}, 2:{cellWidth:160}};
     } else {
       head=[['ÍTEM','DESCRIPCIÓN','CANTIDAD','P. UNIT','SUBTOTAL']];
-      body=(oc.lines||[]).map(function(l,i){ var sym=l.moneda==='$'?'$':'U$S'; var sub=(parseFloat(l.cant)||0)*(parseFloat(l.prec)||0); return [String(i+1), String(l.desc||''), fmtNum(l.cant), sym+' '+fmtPrec(l.prec), sym+' '+fmtNum(sub,2)]; });
+      body=(oc.lines||[]).map(function(l,i){ var sym=l.moneda==='$'?'$':'U$S'; var nu=netoUnit(l); var sub=(parseFloat(l.cant)||0)*nu; return [String(i+1), String(l.desc||''), fmtNum(l.cant), sym+' '+(l.ivaIncluido?fmtNum(nu,2):fmtPrec(l.prec)), sym+' '+fmtNum(sub,2)]; });
       colStyles={0:{cellWidth:46}, 1:{halign:'center', fontStyle:'bold'}, 2:{cellWidth:82}, 3:{cellWidth:95}, 4:{cellWidth:108}};
     }
     doc.autoTable({
@@ -224,7 +232,7 @@ window.OCPdf = (function(){
       var tot={'U$S':{neto:0,iva:{}}, '$':{neto:0,iva:{}}};
       (oc.lines||[]).forEach(function(l){
         var sym=l.moneda==='$'?'$':'U$S';
-        var neto=(parseFloat(l.cant)||0)*(parseFloat(l.prec)||0);
+        var neto=(parseFloat(l.cant)||0)*netoUnit(l);
         var pct=Math.round(tasaIva(l)*100);
         tot[sym].neto+=neto;
         tot[sym].iva[pct]=(tot[sym].iva[pct]||0)+neto*pct/100;

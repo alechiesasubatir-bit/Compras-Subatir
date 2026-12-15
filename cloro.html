@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Previsión Cloro — Subatir / Prolimpio</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-12-11.1531"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-15.1757"/>
 <style>
 :root{ /* propios de este módulo; el resto en sistema.css */
   --agua:#38bdf8;--agua-d:#0369a1;
@@ -317,6 +317,16 @@ details[open] > .cf-sum::before{content:'▾ '}
 .imp-lista .dif{font-family:var(--mono);font-size:10.5px}
 .imp-err{padding:11px 13px;border-radius:10px;background:rgba(239,68,68,.10);
   border:1px solid rgba(239,68,68,.28);color:#fca5a5;font-size:12px;line-height:1.6}
+/* Productos atrasados (dentro del aviso "pedí desde") y hueco en un listado */
+.imp-atr{margin-top:9px;padding:9px 11px;border-radius:9px;background:rgba(239,68,68,.10);
+  border:1px solid rgba(239,68,68,.30);color:#fca5a5}
+.imp-atr ul{margin:5px 0 0 18px;padding:0}
+.imp-atr li{margin:2px 0}
+.imp-hueco{margin-top:4px;padding:5px 8px;border-radius:7px;background:rgba(245,158,11,.10);
+  border:1px solid rgba(245,158,11,.30);color:#fcd34d;font-size:11px;line-height:1.5;white-space:normal}
+.imp-sv{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit;
+  font-size:11.5px;color:var(--muted-l)}
+.imp-sv input{accent-color:var(--orange);width:15px;height:15px;cursor:pointer}
 .toasts{position:fixed;bottom:20px;right:20px;z-index:600;display:flex;flex-direction:column;gap:8px}
 .toast{padding:11px 15px;border-radius:10px;font-size:12.5px;font-weight:600;max-width:420px;
   box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -444,14 +454,14 @@ select option{background:#0c1119;color:#e2e8f0}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-12-11.1531"/>
-<script src="supabase-config.js?v=2026-12-11.1531"></script>
-<script src="tema.js?v=2026-12-11.1531"></script>
-<script src="subatir-app.js?v=2026-12-11.1531"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-15.1757"/>
+<script src="supabase-config.js?v=2026-12-15.1757"></script>
+<script src="tema.js?v=2026-12-15.1757"></script>
+<script src="subatir-app.js?v=2026-12-15.1757"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-12-11.1531';
+window.APP_VER='2026-12-15.1757';
 </script>
 </head>
 <body>
@@ -463,7 +473,7 @@ window.APP_VER='2026-12-11.1531';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en todas las páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-12-11.1531"></script>
+  <script src="nav.js?v=2026-12-15.1757"></script>
   <div class="hdr-r">
   </div>
 </header>
@@ -937,7 +947,7 @@ window.APP_VER='2026-12-11.1531';
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-<script src="cloro-calc.js?v=2026-12-11.1531"></script>
+<script src="cloro-calc.js?v=2026-12-15.1757"></script>
 <script>
 // ══════════════════════════════════════════════════════════════
 //  PREVISIÓN CLORO — envasado y compra de MP de la línea de piscinas
@@ -969,6 +979,12 @@ var AJUSTES=[];
 // La FECHA de cada conteo de stock inicial, aparte de la cantidad, para
 // no tocar los cuatro lugares que ya leen STOCK0 como un número.
 var STOCK0F={};
+// Qué semanas TIENEN FILA en cl_ventas, por temporada y producto. VENTAS
+// rellena con 0 las que no, y ahí "no hubo ventas" y "nadie importó esa
+// semana" quedan iguales. En nov-2026 nueve productos estuvieron cinco
+// semanas sin importar y el stock de PH MAS quedó 800 u alto sin que
+// nada avisara. Una semana revisada sin ventas se guarda como fila en 0.
+var VCARG={};
 var CUR_TEMP=null, NSEM=0, SEM_ACTUAL=0, CREC={pct:0,modo:'sin-datos'};
 
 function esc(s){ return String(s==null?'':s)
@@ -1118,6 +1134,42 @@ function temporadaNoArranco(t){
   return Cloro.semanaDe(hoyUTC(), dIni(t)) < 1;
 }
 
+// ── Semanas sin cargar ─────────────────────────────────────────
+// Una semana cerrada sin ninguna fila en cl_ventas el stock la cuenta como
+// cero. Si de verdad no hubo ventas está bien; si nadie la importó, el
+// stock queda alto y nada lo dice. Estas funciones son lo único que
+// distingue un caso del otro: las usan el aviso de arriba y el importador.
+function semanaCargada(tid, pid, w){
+  return !!(((VCARG[tid]||{})[pid]||{})[w]);
+}
+function ultimaCargada(tid, pid){
+  var m=0, k, s=(VCARG[tid]||{})[pid]||{};
+  for(k in s) if(s[k] && +k>m) m=+k;
+  return m;
+}
+// Hasta qué semana tiene que haber ventas: la última que ya cerró.
+function semanasCerradasDe(t){
+  if(temporadaNoArranco(t)) return 0;
+  return temporadaTerminada(t) ? NSEM : Math.max(0, SEM_ACTUAL-1);
+}
+// Desde el conteo: lo de antes ya está adentro de lo que se contó y al
+// stock no le cambia nada. Sin conteo con fecha, desde la semana 1.
+function semanasSinCargar(t, pid){
+  var desde=STOCK0F[pid] ? semanaDelConteo(pid) : 1, hasta=semanasCerradasDe(t), out=[], w;
+  for(w=desde; w<=hasta; w++) if(!semanaCargada(t.id, pid, w)) out.push(w);
+  return out;
+}
+// [14,15,16,18] → "14–16 y 18"
+function rangosSemanas(ws){
+  var r=[], i=0, j;
+  while(i<ws.length){
+    j=i; while(j+1<ws.length && ws[j+1]===ws[j]+1) j++;
+    r.push(i===j ? String(ws[i]) : ws[i]+'–'+ws[j]);
+    i=j+1;
+  }
+  return r.length>1 ? r.slice(0,-1).join(', ')+' y '+r[r.length-1] : (r[0]||'');
+}
+
 // ══ CARGA ═════════════════════════════════════════════════════
 SubatirApp.ready.then(function(p){
   if(!p) return;
@@ -1214,7 +1266,7 @@ function cargarTemporada(){
     // Las series se dimensionan con la semana más alta que de verdad
     // exista, no con NSEM: una temporada de 36 semanas cargada mientras
     // se mira una de 35 no debe perder su última semana.
-    VENTAS={};
+    VENTAS={}; VCARG={};
     var maxW=NSEM;
     (r[0].data||[]).forEach(function(v){ if(v.semana>maxW) maxW=v.semana; });
     (r[0].data||[]).forEach(function(v){
@@ -1222,6 +1274,8 @@ function cargarTemporada(){
       var s=pt[v.producto_id];
       if(!s){ s=pt[v.producto_id]=new Array(maxW); for(var i=0;i<maxW;i++) s[i]=0; }
       if(v.semana>=1 && v.semana<=maxW) s[v.semana-1]=num(v.unidades);
+      var ct=VCARG[v.temporada_id]||(VCARG[v.temporada_id]={});
+      (ct[v.producto_id]||(ct[v.producto_id]={}))[v.semana]=true;
     });
     ENVASADO=r[1].data||[];
     STOCK0={}; STOCK0F={};
@@ -2152,6 +2206,24 @@ function pintarAvisos(){
         +'corregí la fecha haciendo clic en <b>«ventas cargadas hasta»</b>, arriba.'});
     }
   }
+  // Semanas cerradas SIN NINGUNA FILA, producto por producto. El aviso de
+  // arriba mira una sola fecha para toda la temporada, que avanza con
+  // cualquier importación aunque traiga 3 productos de 13: en nov-2026
+  // estuvo "al día" mientras nueve productos llevaban cinco semanas sin
+  // cargar. Éste mira cada producto.
+  var pend = PROD.filter(function(p){ return p.activo!==false; })
+    .map(function(p){ return {p:p, ws:semanasSinCargar(t, p.id)}; })
+    .filter(function(x){ return x.ws.length; });
+  if(pend.length){
+    a.push({t:'urg', txt:'<b>'+pend.length+' producto'+(pend.length===1?' tiene':'s tienen')
+      +' semanas cerradas sin ventas cargadas:</b> '
+      +pend.slice(0,6).map(function(x){
+        return '<b>'+esc(x.p.nombre)+'</b> (sem. '+rangosSemanas(x.ws)+')'; }).join(' · ')
+      +(pend.length>6?' y '+(pend.length-6)+' más':'')
+      +'. El stock las cuenta como cero: si tuvieron ventas, queda alto. '
+      +'Importá su listado desde <b>📥 Importar ventas</b>, o marcalas ahí como '
+      +'<b>revisadas sin ventas</b> si de verdad no vendieron.'});
+  }
   // Productos sin envasar en la semana en curso. Al principio de la
   // semana es normal y sólo se informa; sobre el final es una pregunta
   // que hay que contestar antes de seguir, porque un olvido acá se
@@ -2435,7 +2507,7 @@ function cargarPDF(){
     // bump-version.ps1 no la ve —sólo reescribe los ?v= que están en el
     // HTML— y sin esto el navegador podría servir un oc-pdf.js viejo.
     // El literal va PARTIDO a propósito: bump-version.ps1 busca
-    // `oc-pdf.js?v=2026-12-11.1531'oc-pdf.js?v=2026-12-11.1531'+APP_VER.
+    // `oc-pdf.js?v=2026-12-15.1757'oc-pdf.js?v=2026-12-15.1757'+APP_VER.
     // Partido, el patrón no aparece y la versión la pone APP_VER sola.
     .then(function(){ return window.OCPdf ? null : uno('oc-pdf.js'+'?v='+APP_VER); })
     // El logo se precarga solo y es asíncrono. Sin esperarlo, el primer
@@ -3199,7 +3271,7 @@ function cargarSheetJS(){
 }
 
 function openImportar(){
-  IMPORT=null;
+  IMPORT=null; SV={};
   document.getElementById('imp-prev').innerHTML='';
   document.getElementById('imp-file').value='';
   document.getElementById('btn-imp').disabled=true;
@@ -3216,7 +3288,33 @@ function openImportar(){
     : (t ? 'Todavía no se importó ninguna venta de <b>'+esc(t.nombre)+'</b>. Pedí el listado '
          +'desde el <b>'+fechaCorta(t.fecha_ini)+'</b>, que es el arranque de la temporada.'
         : '—');
+  // Esa fecha es UNA para toda la temporada y avanza con cualquier
+  // importación. Un producto que no vino en las últimas cargas necesita
+  // su listado desde antes: si no se dice acá, se pide desde la fecha
+  // general y sus semanas del medio no se cargan nunca (nov-2026).
+  var atr = (t && t.ventas_hasta) ? productosAtrasados(t) : [];
+  if(atr.length){
+    document.getElementById('imp-desde').innerHTML +=
+      '<div class="imp-atr"><b>Ojo: '+atr.length+' producto'+(atr.length===1?' viene':'s vienen')
+      +' atrasado'+(atr.length===1?'':'s')+'.</b> Su listado se pide desde antes:<ul>'
+      +atr.map(function(x){
+        return '<li><b>'+esc(x.p.nombre)+'</b> — desde el <b>'+fechaCorta(x.desde)+'</b>'
+          +(x.ult ? ' (cargado hasta la semana '+x.ult+')' : ' (sin ninguna venta cargada)')+'</li>';
+      }).join('')+'</ul></div>';
+  }
+  pintarImport();
   abrir('ovl-imp');
+}
+
+// Los productos cuya última semana cargada es anterior a la de la fecha
+// general de "ventas hasta", con el día desde el que hay que pedir su
+// listado: el lunes de la semana que les sigue.
+function productosAtrasados(t){
+  var wCorte = Cloro.semanaDe(new Date(t.ventas_hasta+'T00:00:00Z'), dIni(t));
+  return PROD.filter(function(p){ return p.activo!==false; }).map(function(p){
+    var u=ultimaCargada(t.id, p.id);
+    return {p:p, ult:u, desde: u ? lunesDeSemana(t, u+1) : t.fecha_ini};
+  }).filter(function(x){ return x.ult < wCorte; });
 }
 
 // La fecha viene como número de serie de Excel. Se convierte igual que
@@ -3340,6 +3438,11 @@ function analizar(leidos){
       g.sem[w]=(g.sem[w]||0)+f.cant;
       g.total+=f.cant;
       if(w<g.wMin) g.wMin=w; if(w>g.wMax) g.wMax=w;
+      // Dónde arranca de verdad el listado. El reparto de contado lleva
+      // las facturas al día 1 del mes y estira wMin para atrás: así el
+      // listado del 7/12/2026, pedido desde el 30/11, pareció cubrir
+      // desde el 26/10 y pisó con cero un mes de ventas sin decir nada.
+      if(!f.repartida && (!g.isoReal || f.iso<g.isoReal)) g.isoReal=f.iso;
       g.archivos[arch.nombre]=1;
       // La fecha de la última factura del lote, por temporada. Es lo
       // único de la fecha exacta que sobrevive: cl_ventas agrega por
@@ -3357,6 +3460,16 @@ function analizar(leidos){
     for(var w=g.wMin; w<=g.wMax; w++) ant += num(s[w-1]);
     g.anterior=ant;
     g.tieneDatos = s.some(function(x){ return num(x)!==0; });
+    // Hueco: el producto estaba cargado hasta la semana `ult` y la primera
+    // venta real del listado cae más adelante. Las del medio quedan en cero
+    // (o sólo con el reparto de contado). Puede ser que no haya vendido,
+    // pero lo más común es un listado pedido desde la fecha equivocada.
+    g.hueco=[];
+    var ult=ultimaCargada(g.temp.id, g.prod.id);
+    if(ult && g.isoReal){
+      var wr=Cloro.semanaDe(new Date(g.isoReal+'T00:00:00Z'), dIni(g.temp));
+      for(var h=ult+1; h<wr; h++) g.hueco.push(h);
+    }
   });
   return {grupos:grupos, desconocidos:desconocidos, fueraTemp:fueraTemp, vacios:vacios,
           hasta:hasta, contado:contado};
@@ -3364,22 +3477,33 @@ function analizar(leidos){
 
 function pintarImport(){
   var host=document.getElementById('imp-prev'), h='';
-  var ks=Object.keys(IMPORT.grupos);
-  var dk=Object.keys(IMPORT.desconocidos);
+  // Sin archivos también se pinta: la lista de lo que falta y los tildes
+  // de "revisado sin ventas" sirven aunque no haya nada para importar.
+  var I=IMPORT || {grupos:{}, desconocidos:{}, vacios:[], fueraTemp:0, contado:null};
+  var ks=Object.keys(I.grupos);
+  var dk=Object.keys(I.desconocidos);
 
   if(ks.length){
     h+='<div class="imp-sec"><h4 class="go">Se va a cargar <span class="n">'+ks.length+'</span></h4>'
       +'<div class="imp-lista"><table><tbody>';
     ks.sort(function(a,b){
-      var A=IMPORT.grupos[a], B=IMPORT.grupos[b];
+      var A=I.grupos[a], B=I.grupos[b];
       return A.temp.nombre===B.temp.nombre ? (A.prod.orden||0)-(B.prod.orden||0)
                                            : (A.temp.nombre<B.temp.nombre?-1:1);
     }).forEach(function(k){
-      var g=IMPORT.grupos[k];
+      var g=I.grupos[k];
       var dif=g.total-g.anterior;
       h+='<tr><td><b>'+esc(g.prod.nombre)+'</b><br>'
         +'<span class="cod">'+esc(g.temp.nombre)+' · semanas '+g.wMin+'–'+g.wMax
-        +' · '+Object.keys(g.archivos).map(esc).join(', ')+'</span></td>'
+        +' · '+Object.keys(g.archivos).map(esc).join(', ')+'</span>'
+        +(g.hueco.length ? '<div class="imp-hueco">⚠ Estaba cargado hasta la semana '
+          +(g.hueco[0]-1)+' y la primera venta del listado es del <b>'+fechaCorta(g.isoReal)
+          +'</b> (semana '+(g.hueco[g.hueco.length-1]+1)+'). Las semanas '+rangosSemanas(g.hueco)
+          +' van a quedar '+(g.wMin<=g.hueco[0] ? 'en cero, salvo el reparto de contado'
+                                               : 'sin cargar')
+          +'. ¿El listado se pidió desde el <b>'+fechaCorta(lunesDeSemana(g.temp, g.hueco[0]))
+          +'</b>?</div>' : '')
+        +'</td>'
         +'<td class="v vieja">'+(g.tieneDatos?n0(g.anterior)+' u':'—')+'</td>'
         +'<td class="v nueva">'+n0(g.total)+' u</td>'
         +'<td class="v"><span class="dif '+(dif>=0?'up':'dn')+'">'
@@ -3396,7 +3520,7 @@ function pintarImport(){
     h+='<div class="imp-sec"><h4 class="rd">Códigos que no están registrados '
       +'<span class="n">'+dk.length+'</span></h4><div class="imp-lista"><table><tbody>';
     dk.forEach(function(c){
-      var d=IMPORT.desconocidos[c];
+      var d=I.desconocidos[c];
       h+='<tr><td><b>'+esc(c)+'</b> — '+esc(d.desc)+'<br><span class="cod">'+esc(d.arch)
         +'</span></td><td class="v">'+d.n+' filas</td></tr>';
     });
@@ -3408,31 +3532,72 @@ function pintarImport(){
   // que mueve el 9% de las unidades de semana: si no se dice, el día que
   // alguien compare contra el listado del sistema no va a entender por qué
   // los números no coinciden semana a semana.
-  if(IMPORT.contado && IMPORT.contado.filas){
-    h+='<div class="imp-sec"><div class="aviso info"><b>'+IMPORT.contado.filas
-      +' factura'+(IMPORT.contado.filas===1?'':'s')+' de contado ('+n0(IMPORT.contado.unidades)
-      +' u) repartida'+(IMPORT.contado.filas===1?'':'s')+' del 1 al 15 de su mes.</b> '
+  if(I.contado && I.contado.filas){
+    h+='<div class="imp-sec"><div class="aviso info"><b>'+I.contado.filas
+      +' factura'+(I.contado.filas===1?'':'s')+' de contado ('+n0(I.contado.unidades)
+      +' u) repartida'+(I.contado.filas===1?'':'s')+' del 1 al 15 de su mes.</b> '
       +'Son las <span class="cod">Contado *…</span>, que se emiten en lote al cierre. '
       +'La fila original no se carga, así que el total no cambia: sólo cambia en qué semana cae.'
       +'</div></div>';
   }
-  if(IMPORT.fueraTemp){
-    h+='<div class="imp-sec"><div class="imp-err"><b>'+IMPORT.fueraTemp+' fila'
-      +(IMPORT.fueraTemp===1?'':'s')+' con fecha fuera de toda temporada cargada.</b> '
+  if(I.fueraTemp){
+    h+='<div class="imp-sec"><div class="imp-err"><b>'+I.fueraTemp+' fila'
+      +(I.fueraTemp===1?'':'s')+' con fecha fuera de toda temporada cargada.</b> '
       +'Se descartan: caerían en una semana que no existe. Si el archivo es de una temporada '
       +'nueva, creála primero desde ⚙ Configuración.</div></div>';
   }
-  if(IMPORT.vacios.length){
+  if(I.vacios.length){
     h+='<div class="imp-sec"><div class="imp-err">Sin filas de datos: '
-      +IMPORT.vacios.map(esc).join(', ')+'</div></div>';
+      +I.vacios.map(esc).join(', ')+'</div></div>';
   }
-  if(!ks.length && !dk.length){
+  if(IMPORT && !ks.length && !dk.length){
     h='<div class="imp-err">No se encontró ninguna fila de ventas en esos archivos. '
       +'Tienen que ser los listados por producto del sistema, con las columnas '
       +'Fecha · Documento · Cod. Art. · Descripción · Cantidad.</div>';
   }
+
+  // Lo que va a seguir faltando DESPUÉS de esta carga: semanas cerradas sin
+  // fila que ningún archivo de acá cubre. Un archivo del sistema sin ventas
+  // viene vacío y no dice de qué producto es, así que "no vendió" sólo lo
+  // puede afirmar una persona: para eso el tilde, que graba la semana en 0.
+  var t=temporadaActual();
+  PEND = !t ? [] : PROD.filter(function(p){ return p.activo!==false; }).map(function(p){
+    var g=I.grupos[t.id+'|'+p.id];
+    var ws=semanasSinCargar(t, p.id).filter(function(w){ return !g || w<g.wMin || w>g.wMax; });
+    return {temp:t, prod:p, ws:ws};
+  }).filter(function(x){ return x.ws.length; });
+  if(PEND.length){
+    h+='<div class="imp-sec"><h4 class="rd">'+(IMPORT?'Siguen sin ventas cargadas':'Sin ventas cargadas')
+      +' <span class="n">'+PEND.length+'</span></h4>'
+      +'<div class="imp-lista"><table><tbody>';
+    PEND.forEach(function(x, i){
+      h+='<tr><td><b>'+esc(x.prod.nombre)+'</b><br><span class="cod">semana'
+        +(x.ws.length===1?' ':'s ')+rangosSemanas(x.ws)+' · pedí el listado desde el '
+        +fechaCorta(lunesDeSemana(x.temp, x.ws[0]))+'</span></td>'
+        +'<td class="v"><label class="imp-sv"><input type="checkbox" id="imp-sv-'+i+'"'
+        +(SV[x.prod.id]?' checked':'')+' onchange="SV['+x.prod.id+']=this.checked;estadoBtnImp()"/>'
+        +' Revisado: sin ventas</label></td></tr>';
+    });
+    h+='</tbody></table></div>'
+      +'<div class="hint">El stock cuenta estas semanas como cero. Si tuvieron ventas, falta '
+      +'importar su listado. Si <b>revisaste el sistema y no vendieron</b>, tildalas: quedan '
+      +'grabadas en cero y dejan de avisar.</div></div>';
+  } else if(!IMPORT && t){
+    h+='<div class="imp-sec"><div class="aviso info">Todos los productos tienen sus semanas '
+      +'cerradas cargadas.</div></div>';
+  }
   host.innerHTML=h;
-  document.getElementById('btn-imp').disabled = !ks.length;
+  estadoBtnImp();
+}
+var PEND=[];
+// Los tildes, por producto: sobreviven a que se vuelva a pintar la lista
+// cuando se agregan archivos. Se limpian al abrir el modal.
+var SV={};
+// Se aplica si hay algo para importar o al menos un tilde de "sin ventas".
+function estadoBtnImp(){
+  var hay = !!(IMPORT && Object.keys(IMPORT.grupos).length);
+  PEND.forEach(function(x, i){ var c=document.getElementById('imp-sv-'+i); if(c && c.checked) hay=true; });
+  document.getElementById('btn-imp').disabled = !hay;
 }
 
 // Guarda, por temporada, la fecha de la última factura del lote. Sólo
@@ -3536,8 +3701,18 @@ function guardarVentasHastaManual(){
 }
 
 function aplicarImport(){
-  if(!IMPORT) return;
-  var ks=Object.keys(IMPORT.grupos); if(!ks.length) return;
+  var ks=IMPORT ? Object.keys(IMPORT.grupos) : [];
+  // Las semanas tildadas "revisado: sin ventas". Se leen ANTES de empezar:
+  // al terminar se cierra el modal y los tildes desaparecen.
+  var ceros=[];
+  PEND.forEach(function(x, i){
+    var c=document.getElementById('imp-sv-'+i);
+    if(c && c.checked) x.ws.forEach(function(w){
+      ceros.push({temporada_id:x.temp.id, producto_id:x.prod.id, semana:w, unidades:0,
+                  origen:'Revisado sin ventas'});
+    });
+  });
+  if(!ks.length && !ceros.length) return;
   var b=document.getElementById('btn-imp'); b.disabled=true;
   b.textContent='Aplicando…';
 
@@ -3546,12 +3721,14 @@ function aplicarImport(){
   // por delante lo que otro grupo acaba de escribir.
   var i=0, escritas=0;
   function paso(){
-    if(i>=ks.length){
-      toast('Listo: '+escritas+' semanas cargadas en '+ks.length+' producto'
-            +(ks.length===1?'':'s'),'ok');
+    if(i>=ks.length) return grabarCeros().then(function(nc){
+      toast('Listo: '+(ks.length ? escritas+' semanas cargadas en '+ks.length+' producto'
+            +(ks.length===1?'':'s') : '')
+            +(ks.length && nc ? ' · ' : '')
+            +(nc ? nc+' semana'+(nc===1?'':'s')+' marcada'+(nc===1?'':'s')+' sin ventas' : ''),'ok');
       cerrar('ovl-imp');
-      return guardarVentasHasta().then(cargar);
-    }
+      return (ks.length ? guardarVentasHasta() : Promise.resolve()).then(cargar);
+    });
     var g=IMPORT.grupos[ks[i++]];
     var filas=[], w;
     for(w=g.wMin; w<=g.wMax; w++){
@@ -3574,6 +3751,19 @@ function aplicarImport(){
         escritas+=r.data.length;
         return paso();
       });
+  }
+  // Sólo semanas que no tienen fila (así salieron de semanasSinCargar), por
+  // eso alcanza con insertar: no pisa ninguna venta.
+  function grabarCeros(){
+    if(!ceros.length) return Promise.resolve(0);
+    return SB.from('cl_ventas').insert(ceros).select().then(function(r){
+      if(r.error) throw r.error;
+      if(!r.data || r.data.length!==ceros.length){
+        throw new Error('se mandaron '+ceros.length+' semanas sin ventas y la base devolvió '
+          +((r.data&&r.data.length)||0)+' (¿permiso del módulo?)');
+      }
+      return ceros.length;
+    });
   }
   paso().catch(function(e){
     toast('Se cortó la importación: '+((e&&e.message)||e),'err');

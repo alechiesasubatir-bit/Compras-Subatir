@@ -169,8 +169,17 @@
       // semana del conteo contra 446 ya vendidas e importadas. Sin esto,
       // hasta 414 unidades restadas dos veces, y siete productos que
       // decian "FALTA ENVASAR" sin que faltara.
+      //
+      // Pero "todo lo de esa semana ya estaba vendido al contar" es cierto
+      // solo si las ventas cargadas terminan el dia del conteo. El conteo
+      // de 2026-27 fue un martes y el listado completo trajo tambien de
+      // miercoles a domingo: ~380 u (36 de PH MAS) que no se restaban de
+      // ningun lado. `ventasPostConteo` es lo vendido DESPUES del dia del
+      // conteo en esa semana, sacado de las fechas de las facturas al
+      // importar. Se suma aparte: null o 0 deja la cuenta de antes.
       if (hayBase && i === base - 1) {
-        salida = Math.max(0, salida - (parseFloat((o.ventas || [])[i]) || 0));
+        salida = Math.max(0, salida - (parseFloat((o.ventas || [])[i]) || 0))
+               + (parseFloat(o.ventasPostConteo) || 0);
       }
       // Los ajustes entran como una entrada o salida mas, con su signo:
       // -12 son doce unidades que se rompieron, +30 una devolucion. Un
@@ -226,7 +235,8 @@
     var base = proyectarStock({
       stockInicial: o.stockInicial, ventas: o.ventas, envasado: envasado,
       ajustes: o.ajustes, prevision: prevision,
-      semanasCerradas: o.semanasCerradas, semanaBase: o.semanaBase
+      semanasCerradas: o.semanasCerradas, semanaBase: o.semanaBase,
+      ventasPostConteo: o.ventasPostConteo
     });
     // base[desde-2] puede venir en null si el conteo del stock es de esa
     // misma semana o posterior: ahi el punto de partida ES el conteo.

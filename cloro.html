@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Previsión Cloro — Subatir / Prolimpio</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="sistema.css?v=2026-12-15.1757"/>
+<link rel="stylesheet" href="sistema.css?v=2026-12-16.1259"/>
 <style>
 :root{ /* propios de este módulo; el resto en sistema.css */
   --agua:#38bdf8;--agua-d:#0369a1;
@@ -454,14 +454,14 @@ select option{background:#0c1119;color:#e2e8f0}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="nav.css?v=2026-12-15.1757"/>
-<script src="supabase-config.js?v=2026-12-15.1757"></script>
-<script src="tema.js?v=2026-12-15.1757"></script>
-<script src="subatir-app.js?v=2026-12-15.1757"></script>
+<link rel="stylesheet" href="nav.css?v=2026-12-16.1259"/>
+<script src="supabase-config.js?v=2026-12-16.1259"></script>
+<script src="tema.js?v=2026-12-16.1259"></script>
+<script src="subatir-app.js?v=2026-12-16.1259"></script>
 <script>
 // Version del modulo. La compara subatir-app.js contra version.json y si
 // hay una nueva avisa y recarga. bump-version.ps1 escribe los dos juntos.
-window.APP_VER='2026-12-15.1757';
+window.APP_VER='2026-12-16.1259';
 </script>
 </head>
 <body>
@@ -473,7 +473,7 @@ window.APP_VER='2026-12-15.1757';
   </a>
   <!-- El menú lo arma nav.js (mismo orden y color en todas las páginas) -->
   <nav></nav>
-  <script src="nav.js?v=2026-12-15.1757"></script>
+  <script src="nav.js?v=2026-12-16.1259"></script>
   <div class="hdr-r">
   </div>
 </header>
@@ -947,7 +947,7 @@ window.APP_VER='2026-12-15.1757';
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-<script src="cloro-calc.js?v=2026-12-15.1757"></script>
+<script src="cloro-calc.js?v=2026-12-16.1259"></script>
 <script>
 // ══════════════════════════════════════════════════════════════
 //  PREVISIÓN CLORO — envasado y compra de MP de la línea de piscinas
@@ -979,6 +979,11 @@ var AJUSTES=[];
 // La FECHA de cada conteo de stock inicial, aparte de la cantidad, para
 // no tocar los cuatro lugares que ya leen STOCK0 como un número.
 var STOCK0F={};
+// Lo vendido DESPUÉS del día del conteo, dentro de la semana del conteo.
+// null = no se sabe (ningún listado importado cubrió esa semana desde que
+// se cargó el conteo). Lo calcula el importador con las fechas de las
+// facturas, que cl_ventas pierde al agrupar por semana.
+var STOCK0V={};
 // Qué semanas TIENEN FILA en cl_ventas, por temporada y producto. VENTAS
 // rellena con 0 las que no, y ahí "no hubo ventas" y "nadie importó esa
 // semana" quedan iguales. En nov-2026 nueve productos estuvieron cinco
@@ -1278,10 +1283,11 @@ function cargarTemporada(){
       (ct[v.producto_id]||(ct[v.producto_id]={}))[v.semana]=true;
     });
     ENVASADO=r[1].data||[];
-    STOCK0={}; STOCK0F={};
+    STOCK0={}; STOCK0F={}; STOCK0V={};
     (r[2].data||[]).forEach(function(x){
       STOCK0[x.producto_id]=num(x.cantidad);
       if(x.fecha) STOCK0F[x.producto_id]=x.fecha;
+      STOCK0V[x.producto_id] = x.ventas_post==null ? null : num(x.ventas_post);
     });
     PAR=(r[3].data||[])[0]||null;
     // La tabla de ajustes puede no existir todavia (falta correr el SQL):
@@ -1386,6 +1392,7 @@ function planConsumo(){
       envasado: env, ajustes: ajustesPorSemana(t, f.prod.id),
       semanasCerradas: Math.max(0, SEM_ACTUAL-1),
       semanaBase: semanaDelConteo(f.prod.id),
+      ventasPostConteo: STOCK0V[f.prod.id],
       desdeSemana: SEM_ACTUAL, semanas: NSEM,
       horizonte: 1, semanasSeguridad: 0,
       lote: num(f.prod.lote_unidades)||1
@@ -1494,7 +1501,8 @@ function filas(){
       var stock = conStock
         ? Cloro.proyectarStock({stockInicial:(STOCK0[p.id]||0), ventas:vAct,
                                 envasado:env, ajustes:ajus, prevision:prevision,
-                                semanasCerradas:cerradas, semanaBase:semBase})
+                                semanasCerradas:cerradas, semanaBase:semBase,
+                                ventasPostConteo:STOCK0V[p.id]})
         : null;
       // Antes del conteo la serie viene en null: no sabemos qué había.
       var stockHoy = (stock && stock[SEM_ACTUAL-1]!=null) ? num(stock[SEM_ACTUAL-1]) : null;
@@ -2224,6 +2232,27 @@ function pintarAvisos(){
       +'Importá su listado desde <b>📥 Importar ventas</b>, o marcalas ahí como '
       +'<b>revisadas sin ventas</b> si de verdad no vendieron.'});
   }
+  // La semana del conteo ya cerró, tiene ventas y no se sabe qué parte fue
+  // DESPUÉS del conteo: el stock las da a todas por vendidas antes y queda
+  // alto en lo que se vendió del día siguiente al domingo.
+  var sinPost = PROD.filter(function(p){
+    if(p.activo===false || !STOCK0F[p.id] || STOCK0V[p.id]!=null) return false;
+    var w0=semanaDelConteo(p.id);
+    return w0<=semanasCerradasDe(t) && semanaCargada(t.id, p.id, w0)
+        && num(serieVentas(t.id, p.id)[w0-1])!==0;
+  });
+  if(sinPost.length){
+    var p0=sinPost[0], w0=semanaDelConteo(p0.id);
+    var dom=new Date(new Date(lunesDeSemana(t, w0)+'T00:00:00Z').getTime()+6*86400000)
+      .toISOString().slice(0,10);
+    a.push({t:'temp', txt:'<b>No se sabe cuánto se vendió después del conteo</b> en '
+      +sinPost.length+' producto'+(sinPost.length===1?'':'s')+' ('
+      +sinPost.slice(0,4).map(function(p){ return esc(p.nombre); }).join(' · ')
+      +(sinPost.length>4?' y '+(sinPost.length-4)+' más':'')+'). '
+      +'El stock da por vendido antes del conteo todo lo de esa semana, así que puede quedar alto. '
+      +'Importá un listado que cubra <b>del '+fechaCorta(lunesDeSemana(t, w0))+' al '
+      +fechaCorta(dom)+'</b> y se calcula solo.'});
+  }
   // Productos sin envasar en la semana en curso. Al principio de la
   // semana es normal y sólo se informa; sobre el final es una pregunta
   // que hay que contestar antes de seguir, porque un olvido acá se
@@ -2507,7 +2536,7 @@ function cargarPDF(){
     // bump-version.ps1 no la ve —sólo reescribe los ?v= que están en el
     // HTML— y sin esto el navegador podría servir un oc-pdf.js viejo.
     // El literal va PARTIDO a propósito: bump-version.ps1 busca
-    // `oc-pdf.js?v=2026-12-15.1757'oc-pdf.js?v=2026-12-15.1757'+APP_VER.
+    // `oc-pdf.js?v=2026-12-16.1259'oc-pdf.js?v=2026-12-16.1259'+APP_VER.
     // Partido, el patrón no aparece y la versión la pone APP_VER sola.
     .then(function(){ return window.OCPdf ? null : uno('oc-pdf.js'+'?v='+APP_VER); })
     // El logo se precarga solo y es asíncrono. Sin esperarlo, el primer
@@ -3074,7 +3103,11 @@ function guardarConteo(){
     // Con la fecha nueva hay que reescribir aunque la cantidad no cambie:
     // el mismo número contado otro día significa otra cosa.
     if(STOCK0[id]!==undefined && num(STOCK0[id])===cant && STOCK0F[id]===fCont) return;
-    s0.push({temporada_id:t.id, producto_id:id, cantidad:cant, fecha:fCont});
+    // Lo vendido después del conteo se midió contra SU fecha: con otra
+    // fecha ya no vale y vuelve a "no se sabe" hasta reimportar esa semana.
+    // Va siempre, para que un upsert de varias filas no mezcle columnas.
+    var vp = (STOCK0F[id]===fCont && STOCK0V[id]!=null) ? STOCK0V[id] : null;
+    s0.push({temporada_id:t.id, producto_id:id, cantidad:cant, fecha:fCont, ventas_post:vp});
   });
   if(!s0.length){ b.disabled=false; cerrar('ovl-conteo'); toast('No había nada para guardar','info'); return; }
   // Una fecha fuera de la temporada mandaría el arranque del cálculo a
@@ -3443,6 +3476,12 @@ function analizar(leidos){
       // listado del 7/12/2026, pedido desde el 30/11, pareció cubrir
       // desde el 26/10 y pisó con cero un mes de ventas sin decir nada.
       if(!f.repartida && (!g.isoReal || f.iso<g.isoReal)) g.isoReal=f.iso;
+      // Vendido después del día del conteo, en la semana del conteo. Sólo
+      // hay conteo de la temporada que se está mirando (STOCK0F). El día
+      // del conteo cuenta como ANTES: se contó lo que quedaba al cierre.
+      var fc = (temporadaActual()||{}).id===t.id ? STOCK0F[p.id] : null;
+      if(fc && f.iso>fc && w===Cloro.semanaDe(new Date(fc+'T00:00:00Z'), dIni(t)))
+        g.post=(g.post||0)+f.cant;
       g.archivos[arch.nombre]=1;
       // La fecha de la última factura del lote, por temporada. Es lo
       // único de la fecha exacta que sobrevive: cl_ventas agrega por
@@ -3464,6 +3503,15 @@ function analizar(leidos){
     // venta real del listado cae más adelante. Las del medio quedan en cero
     // (o sólo con el reparto de contado). Puede ser que no haya vendido,
     // pero lo más común es un listado pedido desde la fecha equivocada.
+    // Si el archivo reescribe la semana del conteo, de ese mismo archivo
+    // sale lo vendido después: así la semana y su parte "después" nunca
+    // vienen de cargas distintas. Si no la cubre, no se toca (undefined).
+    var fc = (temporadaActual()||{}).id===g.temp.id ? STOCK0F[g.prod.id] : null;
+    if(fc){
+      var w0=Cloro.semanaDe(new Date(fc+'T00:00:00Z'), dIni(g.temp));
+      if(w0>=g.wMin && w0<=g.wMax){ g.post=g.post||0; g.fechaConteo=fc; }
+      else delete g.post;
+    }
     g.hueco=[];
     var ult=ultimaCargada(g.temp.id, g.prod.id);
     if(ult && g.isoReal){
@@ -3503,6 +3551,11 @@ function pintarImport(){
                                                : 'sin cargar')
           +'. ¿El listado se pidió desde el <b>'+fechaCorta(lunesDeSemana(g.temp, g.hueco[0]))
           +'</b>?</div>' : '')
+        +(g.post!=null ? '<div class="cod">Vendido después del conteo del '+fechaCorta(g.fechaConteo)
+          +', en esa semana: <b>'+n1(g.post)+' u</b>'
+          +(STOCK0V[g.prod.id]==null ? ' (hasta ahora no se sabía)'
+            : (num(STOCK0V[g.prod.id])!==g.post ? ' (antes '+n1(STOCK0V[g.prod.id])+')' : ''))
+          +'</div>' : '')
         +'</td>'
         +'<td class="v vieja">'+(g.tieneDatos?n0(g.anterior)+' u':'—')+'</td>'
         +'<td class="v nueva">'+n0(g.total)+' u</td>'
@@ -3749,6 +3802,19 @@ function aplicarImport(){
             +' y la base devolvió '+((r.data&&r.data.length)||0)+' (¿permiso del módulo?)');
         }
         escritas+=r.data.length;
+        if(g.post==null) return null;
+        // La semana del conteo se acaba de reescribir con este archivo:
+        // lo vendido después del conteo sale del mismo lugar.
+        return SB.from('cl_stock_inicial').update({ventas_post:g.post})
+          .eq('temporada_id',g.temp.id).eq('producto_id',g.prod.id).select()
+          .then(function(r2){
+            if(r2.error) throw r2.error;
+            if(!r2.data || r2.data.length!==1){
+              throw new Error('no se pudo guardar lo vendido después del conteo de '+g.prod.nombre
+                +' (¿permiso del módulo?)');
+            }
+          });
+      }).then(function(){
         return paso();
       });
   }

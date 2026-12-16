@@ -134,3 +134,40 @@ test('listado pedido desde la fecha correcta: sin hueco', () => {
   ] }]);
   assert.deepStrictEqual([...r.grupos['1|11'].hueco], []);
 });
+
+test('importar: lo vendido después del día del conteo, sólo de esa semana', () => {
+  const { ctx } = contextoVentas();
+  cargadas(ctx, 1, 20);
+  ctx.STOCK0F = { 11: '2026-09-08' };             // martes, semana 7
+  const r = ctx.analizar([{ nombre: 'PH MAS.xls', filas: [
+    { iso: '2026-09-07', doc: 'Factura A 1', cod: '219727', desc: 'PH', cant: 10 },   // antes
+    { iso: '2026-09-08', doc: 'Factura A 2', cod: '219727', desc: 'PH', cant: 7 },    // el día: antes
+    { iso: '2026-09-09', doc: 'Factura A 3', cod: '219727', desc: 'PH', cant: 20 },   // después
+    { iso: '2026-09-13', doc: 'Factura A 4', cod: '219727', desc: 'PH', cant: 18 },   // después
+    { iso: '2026-09-12', doc: 'NC A 5', cod: '219727', desc: 'PH', cant: -2 },        // NC después
+    { iso: '2026-09-14', doc: 'Factura A 6', cod: '219727', desc: 'PH', cant: 30 },   // otra semana
+  ] }]);
+  const g = r.grupos['1|11'];
+  assert.strictEqual(g.post, 36);
+  assert.strictEqual(g.fechaConteo, '2026-09-08');
+});
+
+test('importar: un listado que no cubre la semana del conteo no toca el dato', () => {
+  const { ctx } = contextoVentas();
+  cargadas(ctx, 1, 20);
+  ctx.STOCK0F = { 11: '2026-09-08' };
+  const r = ctx.analizar([{ nombre: 'PH MAS.xls', filas: [
+    { iso: '2026-12-08', doc: 'Factura A 9', cod: '219727', desc: 'PH', cant: 40 },
+  ] }]);
+  assert.strictEqual(r.grupos['1|11'].post, undefined);
+});
+
+test('importar: semana del conteo cubierta sin ventas después → cero, no "no se sabe"', () => {
+  const { ctx } = contextoVentas();
+  cargadas(ctx, 1, 20);
+  ctx.STOCK0F = { 11: '2026-09-08' };
+  const r = ctx.analizar([{ nombre: 'PH MAS.xls', filas: [
+    { iso: '2026-09-07', doc: 'Factura A 1', cod: '219727', desc: 'PH', cant: 10 },
+  ] }]);
+  assert.strictEqual(r.grupos['1|11'].post, 0);
+});

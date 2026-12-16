@@ -610,3 +610,37 @@ test('los ajustes anteriores a la semana del conteo se ignoran', () => {
   assert.strictEqual(r[1], null);
   assert.strictEqual(r[2], 40);   // 50 - 10, sin rastro de los -999
 });
+
+// 16/12/2026: conteo un martes con ventas de miércoles a domingo en la
+// misma semana. Antes se daban todas por vendidas antes del conteo.
+test('proyectarStock: lo vendido después del conteo, en su semana, se resta', () => {
+  const args = {
+    stockInicial: 59, ventas: [0, 0, 53, 20], envasado: [0, 0, 0, 0],
+    prevision: [0, 0, 40, 30], semanasCerradas: 4, semanaBase: 3,
+  };
+  assert.deepStrictEqual(Cloro.proyectarStock(args), [null, null, 59, 39], 'sin el dato: como antes');
+  const r = Cloro.proyectarStock(Object.assign({}, args, { ventasPostConteo: 36 }));
+  assert.deepStrictEqual(r, [null, null, 23, 3], '59 - 36 después del conteo, y la semana siguiente entera');
+  assert.deepStrictEqual(Cloro.proyectarStock(Object.assign({}, args, { ventasPostConteo: null })), [null, null, 59, 39]);
+});
+
+test('proyectarStock: semana del conteo todavía abierta, con ventas después del conteo', () => {
+  // Previsión 40 para la semana; vendidas 25: 10 antes del conteo y 15 después.
+  // Falta vender 40 - 25 = 15, y las 15 de después ya salieron: 100 - 30.
+  const r = Cloro.proyectarStock({
+    stockInicial: 100, ventas: [25], envasado: [0], prevision: [40],
+    semanasCerradas: 0, semanaBase: 1, ventasPostConteo: 15,
+  });
+  assert.deepStrictEqual(r, [70]);
+});
+
+test('planEnvasado pasa lo vendido después del conteo al stock de partida', () => {
+  const base = {
+    prevision: [0, 0, 10, 10, 10], stockInicial: 59, ventas: [0, 0, 53],
+    envasado: [0, 0, 0, 0, 0], semanasCerradas: 3, semanaBase: 3,
+    desdeSemana: 4, semanas: 5, horizonte: 1, semanasSeguridad: 0, lote: 1,
+  };
+  assert.deepStrictEqual(Cloro.planEnvasado(base).slice(3), [0, 0], 'con 59 alcanza');
+  const con = Cloro.planEnvasado(Object.assign({}, base, { ventasPostConteo: 55 }));
+  assert.deepStrictEqual(con.slice(3), [6, 10], 'con 4 de partida hay que envasar');
+});
